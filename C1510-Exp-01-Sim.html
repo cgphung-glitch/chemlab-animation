@@ -33,21 +33,53 @@
         .modal.active { display: flex; }
 
         /* Lab Simulator Animations */
-        @keyframes drip {
-            0% { transform: translateY(0) scale(0.8); opacity: 1; }
-            80% { transform: translateY(38px) scale(1); opacity: 1; }
-            100% { transform: translateY(46px) scale(1.3); opacity: 0; }
+        @keyframes waterStreamFlow {
+            0% {
+                transform: scaleY(0);
+                opacity: 0.95;
+            }
+            20% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+            75% {
+                transform: scaleY(1);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scaleY(1);
+                opacity: 0;
+            }
         }
-        @keyframes pipetStream {
-            0% { height: 0; opacity: 0.9; }
-            50% { height: 42px; opacity: 1; }
-            100% { height: 42px; opacity: 0; }
+        @keyframes surfaceSplash {
+            0% {
+                rx: 2;
+                ry: 0.8;
+                opacity: 0;
+            }
+            25% {
+                rx: 4;
+                ry: 1.5;
+                opacity: 0.9;
+            }
+            75% {
+                rx: 14;
+                ry: 3.5;
+                opacity: 0.6;
+            }
+            100% {
+                rx: 20;
+                ry: 4.5;
+                opacity: 0;
+            }
         }
-        .animate-drip {
-            animation: drip 0.65s ease-in forwards;
+        .animate-stream-flow {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: waterStreamFlow 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        .animate-pipet-stream {
-            animation: pipetStream 0.8s ease-in-out forwards;
+        .animate-splash {
+            animation: surfaceSplash 0.85s ease-out forwards;
         }
         .smooth-fill {
             transition: y 0.7s cubic-bezier(0.22, 1, 0.36, 1), height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -441,7 +473,9 @@
                                         <path d="M 125 6 C 125 2, 135 2, 135 6 L 135 16 L 125 16 Z" fill="#f59e0b"/>
                                         <path d="M 127 16 L 133 16 L 131.5 32 L 128.5 32 Z" fill="#e2e8f0" opacity="0.85"/>
                                         <rect x="128.5" y="21" width="3" height="11" fill="#38bdf8"/>
-                                        <circle id="water-drop" cx="130" cy="35" r="2.8" fill="#38bdf8" opacity="0"/>
+                                        <!-- Continuous Water Stream from Dropper Tip into Vessel -->
+                                        <rect id="dropper-stream" x="129.1" y="32" width="1.8" height="104" rx="0.9" fill="#38bdf8" opacity="0"/>
+                                        <ellipse id="dropper-splash" cx="130" cy="136" rx="2" ry="1" fill="none" stroke="#bae6fd" stroke-width="1.4" opacity="0"/>
                                     </g>
 
                                     <!-- 10-mL Volumetric Pipet (dispensing into 50-mL beaker) -->
@@ -456,8 +490,9 @@
                                         <ellipse id="pipet-bulb-water" cx="130" cy="32" rx="5.5" ry="8" fill="#38bdf8" opacity="0.85"/>
                                         <!-- Lower Delivery Tip -->
                                         <polygon points="128.2,41 131.8,41 130.8,56 129.2,56" fill="#cbd5e1" opacity="0.85"/>
-                                        <!-- Dispensing Stream -->
-                                        <rect id="pipet-stream" x="129.2" y="56" width="1.6" height="0" fill="#38bdf8" opacity="0"/>
+                                        <!-- Dispensing Stream into Beaker -->
+                                        <rect id="pipet-stream" x="129" y="56" width="2" height="80" rx="1" fill="#38bdf8" opacity="0"/>
+                                        <ellipse id="pipet-splash" cx="130" cy="136" rx="2" ry="1" fill="none" stroke="#bae6fd" stroke-width="1.4" opacity="0"/>
                                     </g>
                                 </svg>
                             </div>
@@ -772,11 +807,33 @@
             pipet: '10-mL Pipet'
         };
 
-        const idealAdditions = {
-            beaker: [10.15, 20.32, 30.48, 40.65],
-            cylinder: [10.02, 20.05, 30.08, 40.10],
-            pipet: [9.98, 19.97, 29.96, 39.95]
-        };
+        // Generates realistic cumulative water masses per addition
+        function generateDeviceAdditions(dev) {
+            if (dev === 'pipet') {
+                return [9.98, 19.97, 29.96, 39.95];
+            }
+            const increments = [];
+            if (dev === 'beaker') {
+                // First addition: 8.5 +/- 0.5 g (8.00 - 9.00 g); subsequent: 9.00 - 10.00 g
+                increments.push(8.0 + Math.random() * 1.0);
+                for (let i = 1; i < 4; i++) {
+                    increments.push(9.0 + Math.random() * 1.0);
+                }
+            } else if (dev === 'cylinder') {
+                // First addition: 9.00 - 9.50 g; subsequent: 9.50 - 10.00 g
+                increments.push(9.0 + Math.random() * 0.5);
+                for (let i = 1; i < 4; i++) {
+                    increments.push(9.5 + Math.random() * 0.5);
+                }
+            }
+            let cumulative = 0;
+            return increments.map(inc => {
+                cumulative = parseFloat((cumulative + inc).toFixed(2));
+                return cumulative;
+            });
+        }
+
+        let currentDeviceAdditions = generateDeviceAdditions('beaker');
 
         window.selectDevice = function(dev) {
             simState.device = dev;
@@ -785,6 +842,7 @@
             simState.tared = false;
             simState.emptyWeighed = false;
             simState.addedMasses = [0, 0, 0, 0];
+            currentDeviceAdditions = generateDeviceAdditions(dev);
             
             document.querySelectorAll('#tab-procedure .flex.items-center.gap-2.bg-slate-950 button').forEach(b => {
                 b.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-white';
@@ -830,7 +888,7 @@
         window.performSimAction = function() {
             if (simState.step < 2 || simState.step > 5) return;
             const trialIdx = simState.step - 2;
-            simState.addedMasses[trialIdx] = idealAdditions[simState.device][trialIdx];
+            simState.addedMasses[trialIdx] = currentDeviceAdditions[trialIdx];
             simState.step++;
             window.updateSimDisplay(true);
             window.renderSimTable();
@@ -841,6 +899,7 @@
             simState.tared = false;
             simState.emptyWeighed = false;
             simState.addedMasses = [0, 0, 0, 0];
+            currentDeviceAdditions = generateDeviceAdditions(simState.device);
             window.updateSimDisplay(false);
             window.renderSimTable();
         };
@@ -899,27 +958,38 @@
             const targetVol = trialCount * 10;
             if (animVolBadge) animVolBadge.innerText = `${targetVol.toFixed(1)} mL`;
 
-            // Animate dispensing drop or pipet stream on addition
+            // Animate continuous dispensing water stream & surface ripple for each addition
             if (triggerPour && trialCount > 0) {
-                if (dev === 'pipet') {
-                    const stream = document.getElementById('pipet-stream');
-                    const bulbWater = document.getElementById('pipet-bulb-water');
+                const triggerSvgPour = (streamId, splashId, topY, surfaceY) => {
+                    const stream = document.getElementById(streamId);
+                    const splash = document.getElementById(splashId);
                     if (stream) {
-                        stream.classList.remove('animate-pipet-stream');
-                        void stream.offsetWidth;
-                        stream.classList.add('animate-pipet-stream');
+                        stream.setAttribute('height', Math.max(12, surfaceY - topY));
+                        stream.style.animation = 'none';
+                        stream.getBoundingClientRect();
+                        stream.style.animation = 'waterStreamFlow 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards';
                     }
+                    if (splash) {
+                        splash.setAttribute('cy', surfaceY);
+                        splash.style.animation = 'none';
+                        splash.getBoundingClientRect();
+                        splash.style.animation = 'surfaceSplash 0.85s ease-out forwards';
+                    }
+                };
+
+                if (dev === 'pipet') {
+                    const bulbWater = document.getElementById('pipet-bulb-water');
+                    const surfaceY = 154 - (trialCount * 18);
+                    triggerSvgPour('pipet-stream', 'pipet-splash', 56, surfaceY);
                     if (bulbWater) {
                         bulbWater.style.opacity = '0.15';
-                        setTimeout(() => { bulbWater.style.opacity = '0.85'; }, 750);
+                        setTimeout(() => { bulbWater.style.opacity = '0.85'; }, 800);
                     }
                 } else {
-                    const drop = document.getElementById('water-drop');
-                    if (drop) {
-                        drop.classList.remove('animate-drip');
-                        void drop.offsetWidth;
-                        drop.classList.add('animate-drip');
-                    }
+                    const surfaceY = dev === 'cylinder'
+                        ? (150 - (trialCount * 24))
+                        : (154 - (trialCount * 18));
+                    triggerSvgPour('dropper-stream', 'dropper-splash', 32, surfaceY);
                 }
             }
 
