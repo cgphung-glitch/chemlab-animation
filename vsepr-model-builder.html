@@ -527,6 +527,11 @@
         <button class="preset-btn" type="button" data-preset="sf6">SF₆</button>
         <button class="preset-btn" type="button" data-preset="brf5">BrF₅</button>
         <button class="preset-btn" type="button" data-preset="xef4">XeF₄</button>
+        <button class="preset-btn" type="button" data-preset="if7">IF₇</button>
+        <button class="preset-btn" type="button" data-preset="xef5m">XeF₅⁻</button>
+        <button class="preset-btn" type="button" data-preset="if8m">IF₈⁻</button>
+        <button class="preset-btn" type="button" data-preset="reh9">ReH₉²⁻</button>
+        <button class="preset-btn" type="button" data-preset="la10">[La(H₂O)₁₀]³⁺</button>
       </div>
     </section>
 
@@ -581,7 +586,10 @@
             <option value="S">S (Sulfur)</option>
             <option value="Cl">Cl (Chlorine)</option>
             <option value="Br">Br (Bromine)</option>
+            <option value="I">I (Iodine)</option>
             <option value="Xe">Xe (Xenon)</option>
+            <option value="La">La (Lanthanum)</option>
+            <option value="Re">Re (Rhenium)</option>
           </select>
         </div>
         <div class="picker-group">
@@ -646,7 +654,7 @@
       </div>
 
       <button id="reset-btn" class="reset-btn" type="button">Reset to Methane (CH₄)</button>
-      <p class="note">Single, double, and triple bonds each count as 1 electron group. Max 6 total groups.</p>
+      <p class="note">Single, double, and triple bonds each count as 1 electron group. Max 10 total groups.</p>
     </section>
   </main>
 
@@ -685,7 +693,7 @@
       { prompt: "Build an Octahedral molecule (like SF₆)", shape: "Octahedral", sn: 6 }
     ];
 
-    const MAX_GROUPS = 6;
+    const MAX_GROUPS = 10;
 
     // 2. Real Molecule Presets (covering all VSEPR shapes from SN 2 to 6)
     const PRESETS = {
@@ -701,8 +709,13 @@
       clf3: { single: 3, double: 0, triple: 0, lonePairs: 2, center: "Cl", outer: "F" },
       xef2: { single: 2, double: 0, triple: 0, lonePairs: 3, center: "Xe", outer: "F" },
       sf6:  { single: 6, double: 0, triple: 0, lonePairs: 0, center: "S",  outer: "F" },
-      brf5: { single: 5, double: 0, triple: 0, lonePairs: 1, center: "Br", outer: "F" },
-      xef4: { single: 4, double: 0, triple: 0, lonePairs: 2, center: "Xe", outer: "F" }
+      brf5:  { single: 5, double: 0, triple: 0, lonePairs: 1, center: "Br", outer: "F" },
+      xef4:  { single: 4, double: 0, triple: 0, lonePairs: 2, center: "Xe", outer: "F" },
+      if7:   { single: 7, double: 0, triple: 0, lonePairs: 0, center: "I",  outer: "F" },
+      xef5m: { single: 5, double: 0, triple: 0, lonePairs: 2, center: "Xe", outer: "F" },
+      if8m:  { single: 8, double: 0, triple: 0, lonePairs: 0, center: "I",  outer: "F" },
+      reh9:  { single: 9, double: 0, triple: 0, lonePairs: 0, center: "Re", outer: "H" },
+      la10:  { single: 10, double: 0, triple: 0, lonePairs: 0, center: "La", outer: "O" }
     };
 
     // 3. VSEPR Lookup Table: key = "bondedDomains-lonePairs"
@@ -734,7 +747,49 @@
       "3-3": { mol: "T-shaped", elec: "Octahedral", angle: "90°" },
       "2-4": { mol: "Linear", elec: "Octahedral", angle: "180°" },
       "1-5": { mol: "Linear", elec: "Octahedral", angle: "180°" },
-      "0-6": { mol: "Single Atom", elec: "Octahedral", angle: "—" }
+      "0-6": { mol: "Single Atom", elec: "Octahedral", angle: "—" },
+      // Steric Number 7 (Pentagonal Bipyramidal)
+      "7-0": { mol: "Pentagonal Bipyramidal", elec: "Pentagonal Bipyramidal", angle: "72° & 90°" },
+      "6-1": { mol: "Pentagonal Pyramidal", elec: "Pentagonal Bipyramidal", angle: "72° & < 90°" },
+      "5-2": { mol: "Pentagonal Planar", elec: "Pentagonal Bipyramidal", angle: "72°" },
+      "4-3": { mol: "Distorted Planar", elec: "Pentagonal Bipyramidal", angle: "72°" },
+      "3-4": { mol: "T-shaped / Planar", elec: "Pentagonal Bipyramidal", angle: "72°" },
+      "2-5": { mol: "Linear", elec: "Pentagonal Bipyramidal", angle: "180°" },
+      "1-6": { mol: "Linear", elec: "Pentagonal Bipyramidal", angle: "180°" },
+      "0-7": { mol: "Single Atom", elec: "Pentagonal Bipyramidal", angle: "—" },
+      // Steric Number 8 (Square Antiprismatic)
+      "8-0": { mol: "Square Antiprismatic", elec: "Square Antiprismatic", angle: "~74.9° & 99.6°" },
+      "7-1": { mol: "Capped Trigonal Prism", elec: "Square Antiprismatic", angle: "~75°" },
+      "6-2": { mol: "Bicapped Octahedral", elec: "Square Antiprismatic", angle: "~75°" },
+      "5-3": { mol: "Pentagonal Planar", elec: "Square Antiprismatic", angle: "~72°" },
+      "4-4": { mol: "Square Planar", elec: "Square Antiprismatic", angle: "90°" },
+      "3-5": { mol: "Trigonal Planar", elec: "Square Antiprismatic", angle: "120°" },
+      "2-6": { mol: "Linear", elec: "Square Antiprismatic", angle: "180°" },
+      "1-7": { mol: "Linear", elec: "Square Antiprismatic", angle: "180°" },
+      "0-8": { mol: "Single Atom", elec: "Square Antiprismatic", angle: "—" },
+      // Steric Number 9 (Tricapped Trigonal Prismatic)
+      "9-0": { mol: "Tricapped Trigonal Prismatic", elec: "Tricapped Trigonal Prismatic", angle: "~68° & 90°" },
+      "8-1": { mol: "Capped Square Antiprism", elec: "Tricapped Trigonal Prismatic", angle: "~70°" },
+      "7-2": { mol: "Pentagonal Bipyramidal", elec: "Tricapped Trigonal Prismatic", angle: "72° & 90°" },
+      "6-3": { mol: "Octahedral", elec: "Tricapped Trigonal Prismatic", angle: "90°" },
+      "5-4": { mol: "Trigonal Bipyramidal", elec: "Tricapped Trigonal Prismatic", angle: "90° & 120°" },
+      "4-5": { mol: "Tetrahedral", elec: "Tricapped Trigonal Prismatic", angle: "109.5°" },
+      "3-6": { mol: "Trigonal Planar", elec: "Tricapped Trigonal Prismatic", angle: "120°" },
+      "2-7": { mol: "Linear", elec: "Tricapped Trigonal Prismatic", angle: "180°" },
+      "1-8": { mol: "Linear", elec: "Tricapped Trigonal Prismatic", angle: "180°" },
+      "0-9": { mol: "Single Atom", elec: "Tricapped Trigonal Prismatic", angle: "—" },
+      // Steric Number 10 (Bicapped Square Antiprismatic)
+      "10-0": { mol: "Bicapped Square Antiprismatic", elec: "Bicapped Square Antiprismatic", angle: "~64° & ~75°" },
+      "9-1": { mol: "Monocapped Square Antiprismatic", elec: "Bicapped Square Antiprismatic", angle: "~65°" },
+      "8-2": { mol: "Square Antiprismatic", elec: "Bicapped Square Antiprismatic", angle: "~74.9° & 99.6°" },
+      "7-3": { mol: "Pentagonal Bipyramidal", elec: "Bicapped Square Antiprismatic", angle: "72° & 90°" },
+      "6-4": { mol: "Octahedral", elec: "Bicapped Square Antiprismatic", angle: "90°" },
+      "5-5": { mol: "Trigonal Bipyramidal", elec: "Bicapped Square Antiprismatic", angle: "90° & 120°" },
+      "4-6": { mol: "Square Planar", elec: "Bicapped Square Antiprismatic", angle: "90°" },
+      "3-7": { mol: "Trigonal Planar", elec: "Bicapped Square Antiprismatic", angle: "120°" },
+      "2-8": { mol: "Linear", elec: "Bicapped Square Antiprismatic", angle: "180°" },
+      "1-9": { mol: "Linear", elec: "Bicapped Square Antiprismatic", angle: "180°" },
+      "0-10": { mol: "Single Atom", elec: "Bicapped Square Antiprismatic", angle: "—" }
     };
 
     // 4. 3D Unit Vectors for VSEPR Geometries (x, y, z)
@@ -765,6 +820,62 @@
         { x: -1, y: 0, z: 0 },
         { x: 0, y: 0, z: 1 },
         { x: 0, y: 0, z: -1 },
+        { x: 0, y: -1, z: 0 },
+        { x: 0, y: 1, z: 0 }
+      ],
+      // SN=7: Pentagonal Bipyramidal (5 equatorial first, 2 axial last so lone pairs take axial slots)
+      7: [
+        ...[0, 72, 144, 216, 288].map((deg) => ({
+          x: Math.cos((deg * Math.PI) / 180),
+          y: 0,
+          z: Math.sin((deg * Math.PI) / 180)
+        })),
+        { x: 0, y: -1, z: 0 },
+        { x: 0, y: 1, z: 0 }
+      ],
+      // SN=8: Square Antiprismatic (top square + bottom square rotated 45 deg)
+      8: [
+        ...[0, 90, 180, 270].map((deg) => ({
+          x: 0.835 * Math.cos((deg * Math.PI) / 180),
+          y: -0.55,
+          z: 0.835 * Math.sin((deg * Math.PI) / 180)
+        })),
+        ...[45, 135, 225, 315].map((deg) => ({
+          x: 0.835 * Math.cos((deg * Math.PI) / 180),
+          y: 0.55,
+          z: 0.835 * Math.sin((deg * Math.PI) / 180)
+        }))
+      ],
+      // SN=9: Tricapped Trigonal Prismatic (top triangle, bottom triangle, 3 equatorial caps)
+      9: [
+        ...[0, 120, 240].map((deg) => ({
+          x: 0.733 * Math.cos((deg * Math.PI) / 180),
+          y: -0.68,
+          z: 0.733 * Math.sin((deg * Math.PI) / 180)
+        })),
+        ...[0, 120, 240].map((deg) => ({
+          x: 0.733 * Math.cos((deg * Math.PI) / 180),
+          y: 0.68,
+          z: 0.733 * Math.sin((deg * Math.PI) / 180)
+        })),
+        ...[60, 180, 300].map((deg) => ({
+          x: Math.cos((deg * Math.PI) / 180),
+          y: 0,
+          z: Math.sin((deg * Math.PI) / 180)
+        }))
+      ],
+      // SN=10: Bicapped Square Antiprismatic (top square, bottom square rotated 45 deg, top & bottom caps)
+      10: [
+        ...[0, 90, 180, 270].map((deg) => ({
+          x: 0.835 * Math.cos((deg * Math.PI) / 180),
+          y: -0.55,
+          z: 0.835 * Math.sin((deg * Math.PI) / 180)
+        })),
+        ...[45, 135, 225, 315].map((deg) => ({
+          x: 0.835 * Math.cos((deg * Math.PI) / 180),
+          y: 0.55,
+          z: 0.835 * Math.sin((deg * Math.PI) / 180)
+        })),
         { x: 0, y: -1, z: 0 },
         { x: 0, y: 1, z: 0 }
       ]
@@ -1135,6 +1246,11 @@
           }
           if (eqCount >= 1 && bondVecs.length > eqCount) {
             items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[eqCount], state.mode === "quiz" ? "?" : (state.lonePairs > 0 ? "< 90°" : "90°")));
+          }
+        } else if (total === 7 && bondVecs.length >= 2) {
+          items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[1], state.mode === "quiz" ? "?" : "72°"));
+          if (bondVecs.length >= 6) {
+            items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[5], state.mode === "quiz" ? "?" : (state.lonePairs > 0 ? "< 90°" : "90°")));
           }
         } else {
           items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[1], displayAngle));
