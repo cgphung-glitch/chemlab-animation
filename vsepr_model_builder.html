@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSEPR Model Builder</title>
+  <style>
+    /* 1. Theme Variables (Light & Dark Mode) */
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --atom-center: #3b82f6;
+      --atom-outer: #10b981;
+      --bond-color: #374151;
+      --lone-pair: #f59e0b;
+      --lone-pair-bg: rgba(245, 158, 11, 0.18);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --atom-center: #60a5fa;
+      --atom-outer: #34d399;
+      --bond-color: #cbd5e1;
+      --lone-pair: #fbbf24;
+      --lone-pair-bg: rgba(251, 191, 36, 0.2);
+    }
+
+    /* 2. Base & Mobile-Friendly Layout */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 3. Header & Theme Toggle */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.25s ease;
+    }
+
+    .theme-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 4. Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* 4b. Mode Tabs & Quiz Card */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .score-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quiz-prompt {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .quiz-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quiz-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-btn.secondary {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .quiz-feedback.correct {
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+    }
+
+    body.dark .quiz-feedback.correct {
+      color: #34d399;
+    }
+
+    .quiz-feedback.wrong {
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+    }
+
+    body.dark .quiz-feedback.wrong {
+      color: #fbbf24;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 5. Presets Bar */
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 6. Molecule Canvas (3D Drag-to-Rotate) */
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    svg#molecule-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    svg#molecule-svg.dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .drag-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .canvas-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .view-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 7. Geometry Readout */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* 8. Tap-Friendly Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .atom-pickers {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .picker-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .picker-group label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .picker-group select {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-info strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .control-info span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .step-btn:not(:disabled):active {
+      transform: scale(0.94);
+    }
+
+    .count-badge {
+      min-width: 24px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .reset-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>VSEPR Builder</h1>
+        <p class="subtitle">Interactive 3D VSEPR &amp; Quiz</p>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <nav class="mode-tabs" aria-label="App mode">
+      <button id="tab-build" class="mode-tab active" type="button">Build Mode</button>
+      <button id="tab-quiz" class="mode-tab" type="button">Quiz Mode</button>
+    </nav>
+
+    <section id="quiz-card" class="card hidden" aria-label="Practice quiz">
+      <div class="quiz-header">
+        <span class="section-label" style="margin-bottom: 0;">Challenge</span>
+        <span id="quiz-score" class="score-pill">Score: 0 / 0</span>
+      </div>
+      <div id="quiz-prompt" class="quiz-prompt">Build a Tetrahedral molecule</div>
+      <div class="quiz-actions">
+        <button id="quiz-check" class="quiz-btn primary" type="button">Check Answer</button>
+        <button id="quiz-next" class="quiz-btn secondary" type="button">Next Question</button>
+      </div>
+      <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+    </section>
+
+    <section id="presets-card" class="card" aria-label="Example molecules">
+      <div class="section-label">Try a Real Molecule</div>
+      <div class="presets" id="presets-bar">
+        <button class="preset-btn" type="button" data-preset="co2">CO₂</button>
+        <button class="preset-btn" type="button" data-preset="hcn">HCN</button>
+        <button class="preset-btn" type="button" data-preset="bf3">BF₃</button>
+        <button class="preset-btn" type="button" data-preset="so2">SO₂</button>
+        <button class="preset-btn active" type="button" data-preset="ch4">CH₄</button>
+        <button class="preset-btn" type="button" data-preset="nh3">NH₃</button>
+        <button class="preset-btn" type="button" data-preset="h2o">H₂O</button>
+        <button class="preset-btn" type="button" data-preset="pcl5">PCl₅</button>
+        <button class="preset-btn" type="button" data-preset="sf4">SF₄</button>
+        <button class="preset-btn" type="button" data-preset="clf3">ClF₃</button>
+        <button class="preset-btn" type="button" data-preset="xef2">XeF₂</button>
+        <button class="preset-btn" type="button" data-preset="sf6">SF₆</button>
+        <button class="preset-btn" type="button" data-preset="brf5">BrF₅</button>
+        <button class="preset-btn" type="button" data-preset="xef4">XeF₄</button>
+      </div>
+    </section>
+
+    <section class="card canvas-wrap" aria-label="Molecule visualization">
+      <svg id="molecule-svg" viewBox="0 0 320 320" role="img" aria-label="Interactive 3D VSEPR model"></svg>
+      <div class="canvas-bar">
+        <span class="drag-hint">Drag molecule to rotate in 3D</span>
+        <div class="canvas-actions">
+          <button id="angles-toggle-btn" class="view-btn" type="button" aria-pressed="false">Show Angles</button>
+          <button id="reset-view-btn" class="view-btn" type="button">Reset View</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background: var(--atom-center)"></span>Central Atom</span>
+        <span class="legend-item"><span class="dot" style="background: var(--atom-outer)"></span>Bonded Atom</span>
+        <span class="legend-item"><span class="dot" style="background: var(--lone-pair)"></span>Lone Pair</span>
+      </div>
+    </section>
+
+    <section id="readout-card" class="card" aria-label="VSEPR geometry readout">
+      <div class="readout-grid">
+        <div class="stat">
+          <div class="stat-label">Molecular Shape</div>
+          <div class="stat-value" id="mol-shape">Tetrahedral</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Electron Geometry</div>
+          <div class="stat-value" id="elec-shape">Tetrahedral</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Bond Angle</div>
+          <div class="stat-value" id="bond-angle">109.5°</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Steric Number</div>
+          <div class="stat-value" id="steric-num">4 (AX₄)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls" aria-label="Model controls">
+      <div class="atom-pickers">
+        <div class="picker-group">
+          <label for="center-select">Central Atom</label>
+          <select id="center-select">
+            <option value="A">A (Generic)</option>
+            <option value="B">B (Boron)</option>
+            <option value="C" selected>C (Carbon)</option>
+            <option value="N">N (Nitrogen)</option>
+            <option value="O">O (Oxygen)</option>
+            <option value="P">P (Phosphorus)</option>
+            <option value="S">S (Sulfur)</option>
+            <option value="Cl">Cl (Chlorine)</option>
+            <option value="Br">Br (Bromine)</option>
+            <option value="Xe">Xe (Xenon)</option>
+          </select>
+        </div>
+        <div class="picker-group">
+          <label for="outer-select">Outer Atoms</label>
+          <select id="outer-select">
+            <option value="X">X (Generic)</option>
+            <option value="H" selected>H (Hydrogen)</option>
+            <option value="O">O (Oxygen)</option>
+            <option value="N">N (Nitrogen)</option>
+            <option value="F">F (Fluorine)</option>
+            <option value="Cl">Cl (Chlorine)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <strong>Single Bonds (—)</strong>
+          <span>1 shared electron pair</span>
+        </div>
+        <div class="stepper">
+          <button id="single-minus" class="step-btn" type="button" aria-label="Remove single bond">−</button>
+          <span id="single-count" class="count-badge">4</span>
+          <button id="single-plus" class="step-btn" type="button" aria-label="Add single bond">+</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <strong>Double Bonds (=)</strong>
+          <span>2 shared pairs (1 VSEPR group)</span>
+        </div>
+        <div class="stepper">
+          <button id="double-minus" class="step-btn" type="button" aria-label="Remove double bond">−</button>
+          <span id="double-count" class="count-badge">0</span>
+          <button id="double-plus" class="step-btn" type="button" aria-label="Add double bond">+</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <strong>Triple Bonds (≡)</strong>
+          <span>3 shared pairs (1 VSEPR group)</span>
+        </div>
+        <div class="stepper">
+          <button id="triple-minus" class="step-btn" type="button" aria-label="Remove triple bond">−</button>
+          <span id="triple-count" class="count-badge">0</span>
+          <button id="triple-plus" class="step-btn" type="button" aria-label="Add triple bond">+</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-info">
+          <strong>Lone Pairs</strong>
+          <span>Non-bonding electron pairs</span>
+        </div>
+        <div class="stepper">
+          <button id="lp-minus" class="step-btn" type="button" aria-label="Remove lone pair">−</button>
+          <span id="lp-count" class="count-badge">0</span>
+          <button id="lp-plus" class="step-btn" type="button" aria-label="Add lone pair">+</button>
+        </div>
+      </div>
+
+      <button id="reset-btn" class="reset-btn" type="button">Reset to Methane (CH₄)</button>
+      <p class="note">Single, double, and triple bonds each count as 1 electron group. Max 6 total groups.</p>
+    </section>
+  </main>
+
+  <script>
+    // 1. App State
+    const state = {
+      mode: "build",
+      single: 4,
+      double: 0,
+      triple: 0,
+      lonePairs: 0,
+      centerAtom: "C",
+      outerAtom: "H",
+      customOuterLabels: null,
+      activePreset: "ch4",
+      rotX: 0.28,
+      rotY: -0.35,
+      showAngles: false,
+      dark: false,
+      quizIndex: 0,
+      quizScore: 0,
+      quizTotal: 0,
+      quizAnswered: false
+    };
+
+    const QUIZ_QUESTIONS = [
+      { prompt: "Build a Trigonal Pyramidal molecule (like NH₃)", shape: "Trigonal Pyramidal", sn: 4 },
+      { prompt: "Build a Bent molecule with 2 lone pairs (like H₂O)", shape: "Bent", sn: 4 },
+      { prompt: "Build CO₂ (2 double bonds, 0 lone pairs)", shape: "Linear", sn: 2, double: 2 },
+      { prompt: "Build a Trigonal Planar molecule (like BF₃)", shape: "Trigonal Planar", sn: 3 },
+      { prompt: "Build HCN (1 single bond + 1 triple bond)", shape: "Linear", sn: 2, single: 1, triple: 1 },
+      { prompt: "Build a Seesaw molecule (like SF₄)", shape: "Seesaw", sn: 5 },
+      { prompt: "Build a T-shaped molecule (like ClF₃)", shape: "T-shaped", sn: 5 },
+      { prompt: "Build a Square Planar molecule (like XeF₄)", shape: "Square Planar", sn: 6 },
+      { prompt: "Build a Square Pyramidal molecule (like BrF₅)", shape: "Square Pyramidal", sn: 6 },
+      { prompt: "Build an Octahedral molecule (like SF₆)", shape: "Octahedral", sn: 6 }
+    ];
+
+    const MAX_GROUPS = 6;
+
+    // 2. Real Molecule Presets (covering all VSEPR shapes from SN 2 to 6)
+    const PRESETS = {
+      co2:  { single: 0, double: 2, triple: 0, lonePairs: 0, center: "C",  outer: "O" },
+      hcn:  { single: 1, double: 0, triple: 1, lonePairs: 0, center: "C",  outer: "N", customOuter: ["H", "N"] },
+      bf3:  { single: 3, double: 0, triple: 0, lonePairs: 0, center: "B",  outer: "F" },
+      so2:  { single: 0, double: 2, triple: 0, lonePairs: 1, center: "S",  outer: "O" },
+      ch4:  { single: 4, double: 0, triple: 0, lonePairs: 0, center: "C",  outer: "H" },
+      nh3:  { single: 3, double: 0, triple: 0, lonePairs: 1, center: "N",  outer: "H" },
+      h2o:  { single: 2, double: 0, triple: 0, lonePairs: 2, center: "O",  outer: "H" },
+      pcl5: { single: 5, double: 0, triple: 0, lonePairs: 0, center: "P",  outer: "Cl" },
+      sf4:  { single: 4, double: 0, triple: 0, lonePairs: 1, center: "S",  outer: "F" },
+      clf3: { single: 3, double: 0, triple: 0, lonePairs: 2, center: "Cl", outer: "F" },
+      xef2: { single: 2, double: 0, triple: 0, lonePairs: 3, center: "Xe", outer: "F" },
+      sf6:  { single: 6, double: 0, triple: 0, lonePairs: 0, center: "S",  outer: "F" },
+      brf5: { single: 5, double: 0, triple: 0, lonePairs: 1, center: "Br", outer: "F" },
+      xef4: { single: 4, double: 0, triple: 0, lonePairs: 2, center: "Xe", outer: "F" }
+    };
+
+    // 3. VSEPR Lookup Table: key = "bondedDomains-lonePairs"
+    const VSEPR_TABLE = {
+      "0-0": { mol: "Single Atom", elec: "None", angle: "—" },
+      "1-0": { mol: "Linear", elec: "Linear", angle: "180°" },
+      "0-1": { mol: "Single Atom", elec: "Linear", angle: "—" },
+      "2-0": { mol: "Linear", elec: "Linear", angle: "180°" },
+      "1-1": { mol: "Linear", elec: "Linear", angle: "180°" },
+      "0-2": { mol: "Single Atom", elec: "Linear", angle: "—" },
+      "3-0": { mol: "Trigonal Planar", elec: "Trigonal Planar", angle: "120°" },
+      "2-1": { mol: "Bent", elec: "Trigonal Planar", angle: "< 120° (~117°)" },
+      "1-2": { mol: "Linear", elec: "Trigonal Planar", angle: "180°" },
+      "0-3": { mol: "Single Atom", elec: "Trigonal Planar", angle: "—" },
+      "4-0": { mol: "Tetrahedral", elec: "Tetrahedral", angle: "109.5°" },
+      "3-1": { mol: "Trigonal Pyramidal", elec: "Tetrahedral", angle: "< 109.5° (~107°)" },
+      "2-2": { mol: "Bent", elec: "Tetrahedral", angle: "< 109.5° (~104.5°)" },
+      "1-3": { mol: "Linear", elec: "Tetrahedral", angle: "180°" },
+      "0-4": { mol: "Single Atom", elec: "Tetrahedral", angle: "—" },
+      "5-0": { mol: "Trigonal Bipyramidal", elec: "Trigonal Bipyramidal", angle: "90° & 120°" },
+      "4-1": { mol: "Seesaw", elec: "Trigonal Bipyramidal", angle: "< 90° & < 120°" },
+      "3-2": { mol: "T-shaped", elec: "Trigonal Bipyramidal", angle: "< 90°" },
+      "2-3": { mol: "Linear", elec: "Trigonal Bipyramidal", angle: "180°" },
+      "1-4": { mol: "Linear", elec: "Trigonal Bipyramidal", angle: "180°" },
+      "0-5": { mol: "Single Atom", elec: "Trigonal Bipyramidal", angle: "—" },
+      "6-0": { mol: "Octahedral", elec: "Octahedral", angle: "90°" },
+      "5-1": { mol: "Square Pyramidal", elec: "Octahedral", angle: "< 90°" },
+      "4-2": { mol: "Square Planar", elec: "Octahedral", angle: "90°" },
+      "3-3": { mol: "T-shaped", elec: "Octahedral", angle: "90°" },
+      "2-4": { mol: "Linear", elec: "Octahedral", angle: "180°" },
+      "1-5": { mol: "Linear", elec: "Octahedral", angle: "180°" },
+      "0-6": { mol: "Single Atom", elec: "Octahedral", angle: "—" }
+    };
+
+    // 4. 3D Unit Vectors for VSEPR Geometries (x, y, z)
+    // For SN=5, equatorial positions come first so lone pairs take equatorial slots.
+    const VECTORS_3D = {
+      1: [{ x: 1, y: 0, z: 0 }],
+      2: [{ x: -1, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }],
+      3: [
+        { x: 0, y: -1, z: 0 },
+        { x: 0.866, y: 0.5, z: 0 },
+        { x: -0.866, y: 0.5, z: 0 }
+      ],
+      4: [
+        { x: 0, y: -1, z: 0 },
+        { x: 0.943, y: 0.333, z: 0 },
+        { x: -0.471, y: 0.333, z: 0.816 },
+        { x: -0.471, y: 0.333, z: -0.816 }
+      ],
+      5: [
+        { x: -1, y: 0, z: 0 },        // equatorial
+        { x: 0.5, y: 0, z: 0.866 },   // equatorial
+        { x: 0.5, y: 0, z: -0.866 },  // equatorial
+        { x: 0, y: -1, z: 0 },        // axial
+        { x: 0, y: 1, z: 0 }          // axial
+      ],
+      6: [
+        { x: 1, y: 0, z: 0 },
+        { x: -1, y: 0, z: 0 },
+        { x: 0, y: 0, z: 1 },
+        { x: 0, y: 0, z: -1 },
+        { x: 0, y: -1, z: 0 },
+        { x: 0, y: 1, z: 0 }
+      ]
+    };
+
+    // 5. DOM References
+    const svg = document.getElementById("molecule-svg");
+    const molShapeEl = document.getElementById("mol-shape");
+    const elecShapeEl = document.getElementById("elec-shape");
+    const bondAngleEl = document.getElementById("bond-angle");
+    const stericNumEl = document.getElementById("steric-num");
+
+    const singleCountEl = document.getElementById("single-count");
+    const doubleCountEl = document.getElementById("double-count");
+    const tripleCountEl = document.getElementById("triple-count");
+    const lpCountEl = document.getElementById("lp-count");
+
+    const singleMinus = document.getElementById("single-minus");
+    const singlePlus = document.getElementById("single-plus");
+    const doubleMinus = document.getElementById("double-minus");
+    const doublePlus = document.getElementById("double-plus");
+    const tripleMinus = document.getElementById("triple-minus");
+    const triplePlus = document.getElementById("triple-plus");
+    const lpMinus = document.getElementById("lp-minus");
+    const lpPlus = document.getElementById("lp-plus");
+
+    const centerSelect = document.getElementById("center-select");
+    const outerSelect = document.getElementById("outer-select");
+    const presetsBar = document.getElementById("presets-bar");
+    const anglesToggleBtn = document.getElementById("angles-toggle-btn");
+    const resetViewBtn = document.getElementById("reset-view-btn");
+    const tabBuild = document.getElementById("tab-build");
+    const tabQuiz = document.getElementById("tab-quiz");
+    const quizCard = document.getElementById("quiz-card");
+    const presetsCard = document.getElementById("presets-card");
+    const readoutCard = document.getElementById("readout-card");
+    const quizScoreEl = document.getElementById("quiz-score");
+    const quizPromptEl = document.getElementById("quiz-prompt");
+    const quizCheckBtn = document.getElementById("quiz-check");
+    const quizNextBtn = document.getElementById("quiz-next");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const resetBtn = document.getElementById("reset-btn");
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    // 6. Helpers
+    function getBondList() {
+      const list = [];
+      for (let i = 0; i < state.single; i++) list.push(1);
+      for (let i = 0; i < state.double; i++) list.push(2);
+      for (let i = 0; i < state.triple; i++) list.push(3);
+      return list;
+    }
+
+    function rotate3D(v, rx, ry) {
+      // Rotate around Y axis
+      const cosY = Math.cos(ry);
+      const sinY = Math.sin(ry);
+      const x1 = v.x * cosY + v.z * sinY;
+      const z1 = -v.x * sinY + v.z * cosY;
+
+      // Rotate around X axis
+      const cosX = Math.cos(rx);
+      const sinX = Math.sin(rx);
+      const y2 = v.y * cosX - z1 * sinX;
+      const z2 = v.y * sinX + z1 * cosX;
+
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function applyThemeUI() {
+      document.body.classList.toggle("dark", state.dark);
+      themeIcon.textContent = state.dark ? "☀️" : "🌙";
+      themeLabel.textContent = state.dark ? "Light" : "Dark";
+    }
+
+    // 7. Render Function
+    function render() {
+      const bondList = getBondList();
+      const totalBonds = bondList.length;
+      const total = totalBonds + state.lonePairs;
+      const info = VSEPR_TABLE[`${totalBonds}-${state.lonePairs}`];
+
+      molShapeEl.textContent = info.mol;
+      elecShapeEl.textContent = info.elec;
+      bondAngleEl.textContent = info.angle;
+      stericNumEl.textContent = `${total} (A${totalBonds ? "X" + totalBonds : ""}${state.lonePairs ? "E" + state.lonePairs : ""})`;
+
+      singleCountEl.textContent = state.single;
+      doubleCountEl.textContent = state.double;
+      tripleCountEl.textContent = state.triple;
+      lpCountEl.textContent = state.lonePairs;
+
+      centerSelect.value = state.centerAtom;
+      outerSelect.value = state.outerAtom;
+
+      presetsBar.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+      });
+
+      const atMax = total >= MAX_GROUPS;
+      singleMinus.disabled = state.single <= 0;
+      singlePlus.disabled = atMax;
+      doubleMinus.disabled = state.double <= 0;
+      doublePlus.disabled = atMax;
+      tripleMinus.disabled = state.triple <= 0;
+      triplePlus.disabled = atMax;
+      lpMinus.disabled = state.lonePairs <= 0;
+      lpPlus.disabled = atMax;
+
+      const isQuiz = state.mode === "quiz";
+      tabBuild.classList.toggle("active", !isQuiz);
+      tabQuiz.classList.toggle("active", isQuiz);
+      quizCard.classList.toggle("hidden", !isQuiz);
+      presetsCard.classList.toggle("hidden", isQuiz);
+      readoutCard.classList.toggle("hidden", isQuiz);
+
+      if (isQuiz) {
+        const q = QUIZ_QUESTIONS[state.quizIndex];
+        quizPromptEl.textContent = q.prompt;
+        quizScoreEl.textContent = `Score: ${state.quizScore} / ${state.quizTotal}`;
+      }
+
+      anglesToggleBtn.classList.toggle("active", state.showAngles);
+      anglesToggleBtn.setAttribute("aria-pressed", String(state.showAngles));
+      anglesToggleBtn.textContent = state.showAngles ? "Hide Angles" : "Show Angles";
+
+      drawMolecule(total, bondList, info.angle);
+    }
+
+    function getSvgDefs() {
+      const stickShadow = state.dark ? "#475569" : "#64748b";
+      const stickMid = state.dark ? "#cbd5e1" : "#94a3b8";
+      const stickHi = state.dark ? "#f8fafc" : "#e2e8f0";
+      return `
+        <defs>
+          <radialGradient id="grad-center" cx="35%" cy="30%" r="70%" fx="30%" fy="25%">
+            <stop offset="0%" stop-color="#bfdbfe" />
+            <stop offset="35%" stop-color="#3b82f6" />
+            <stop offset="85%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#1e3a8a" />
+          </radialGradient>
+          <radialGradient id="grad-outer" cx="35%" cy="30%" r="70%" fx="30%" fy="25%">
+            <stop offset="0%" stop-color="#a7f3d0" />
+            <stop offset="38%" stop-color="#10b981" />
+            <stop offset="85%" stop-color="#047857" />
+            <stop offset="100%" stop-color="#064e3b" />
+          </radialGradient>
+          <radialGradient id="grad-electron" cx="35%" cy="30%" r="70%" fx="30%" fy="25%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="45%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </radialGradient>
+          <radialGradient id="grad-lobe" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.52" />
+            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#d97706" stop-opacity="0.12" />
+          </radialGradient>
+          <filter id="ball-shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.25" />
+          </filter>
+        </defs>
+      `;
+    }
+
+    function drawStickCylinder(x1, y1, x2, y2, width, opacity) {
+      const stickEdge = state.dark ? "#475569" : "#475569";
+      const stickBody = state.dark ? "#cbd5e1" : "#94a3b8";
+      const stickHi = state.dark ? "#f8fafc" : "#f1f5f9";
+      // Layered cylindrical stick: dark rim -> mid body -> specular highlight stripe
+      return `
+        <g opacity="${opacity}">
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stickEdge}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" />
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stickBody}" stroke-width="${(width * 0.72).toFixed(1)}" stroke-linecap="round" />
+          <line x1="${x1 - 0.8}" y1="${y1 - 1.0}" x2="${x2 - 0.8}" y2="${y2 - 1.0}" stroke="${stickHi}" stroke-width="${(width * 0.28).toFixed(1)}" stroke-linecap="round" opacity="0.85" />
+        </g>
+      `;
+    }
+
+    function drawBondLine(cx, cy, x, y, order, scale, opacity, pz, centerR, outerR) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const perpX = -uy;
+      const perpY = ux;
+
+      // Clip stick endpoints to the 3D sphere surfaces so sticks don't sit on top of atom centers
+      const startOff = pz >= 0
+        ? centerR * (0.86 - 0.52 * pz)
+        : centerR * 0.72;
+      const endOff = pz >= 0
+        ? outerR * 0.72
+        : outerR * (0.86 - 0.52 * Math.abs(pz));
+
+      if (len <= startOff + endOff + 2) {
+        return "";
+      }
+
+      const sx = cx + ux * startOff;
+      const sy = cy + uy * startOff;
+      const ex = x - ux * endOff;
+      const ey = y - uy * endOff;
+
+      if (order === 1) {
+        return drawStickCylinder(sx, sy, ex, ey, 10 * scale, opacity);
+      }
+
+      const offsets = order === 2 ? [-5.5 * scale, 5.5 * scale] : [-7.5 * scale, 0, 7.5 * scale];
+      const stickW = (order === 2 ? 6.5 : 5.0) * scale;
+
+      return offsets
+        .map((offset) => {
+          const ox = perpX * offset;
+          const oy = perpY * offset;
+          return drawStickCylinder(sx + ox, sy + oy, ex + ox, ey + oy, stickW, opacity);
+        })
+        .join("");
+    }
+
+    function drawSphere(x, y, r, gradId, label, fontSize, opacity) {
+      const hiX = x - r * 0.32;
+      const hiY = y - r * 0.32;
+      const hiR = Math.max(2.2, r * 0.22);
+      return `
+        <g opacity="${opacity}" filter="url(#ball-shadow)">
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${gradId})" />
+          <ellipse cx="${hiX.toFixed(1)}" cy="${hiY.toFixed(1)}" rx="${(hiR * 1.25).toFixed(1)}" ry="${(hiR * 0.85).toFixed(1)}" transform="rotate(-30 ${hiX.toFixed(1)} ${hiY.toFixed(1)})" fill="#ffffff" opacity="0.45" />
+          <text x="${x.toFixed(1)}" y="${(y + fontSize * 0.36).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${fontSize.toFixed(1)}" font-weight="700" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45)">${label}</text>
+        </g>
+      `;
+    }
+
+    function drawAngleArc3D(cx, cy, v1, v2, labelText) {
+      const arcRadius = 46;
+      const steps = 14;
+      const pts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        let vx = v1.x * (1 - t) + v2.x * t;
+        let vy = v1.y * (1 - t) + v2.y * t;
+        let vz = v1.z * (1 - t) + v2.z * t;
+        const mag = Math.hypot(vx, vy, vz);
+        if (mag < 0.001) {
+          // Handle 180-degree opposite vectors by arching through +Y or +Z
+          vx = v1.x * (1 - t) + v2.x * t;
+          vy = -Math.sin(t * Math.PI) * 0.85;
+          vz = Math.sin(t * Math.PI) * 0.35;
+        } else {
+          vx /= mag;
+          vy /= mag;
+          vz /= mag;
+        }
+        const p = rotate3D({ x: vx, y: vy, z: vz }, state.rotX, state.rotY);
+        const scale = 1 + p.z * 0.18;
+        pts.push({
+          x: cx + p.x * arcRadius * scale,
+          y: cy + p.y * arcRadius * scale,
+          z: p.z,
+          scale
+        });
+      }
+
+      const d = pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+      const mid = pts[Math.floor(pts.length / 2)];
+      const lx = cx + (mid.x - cx) * 1.32;
+      const ly = cy + (mid.y - cy) * 1.32;
+      const pillW = Math.max(36, labelText.length * 6.5 + 12);
+
+      return {
+        z: mid.z + 0.1,
+        html: `
+          <g>
+            <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.9" />
+            <rect x="${(lx - pillW / 2).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="${pillW.toFixed(1)}" height="20" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700">${labelText}</text>
+          </g>
+        `
+      };
+    }
+
+    function drawMolecule(total, bondList, angleLabel) {
+      const cx = 160;
+      const cy = 160;
+      const bondDist = 98;
+      const lpDist = 76;
+
+      const vectors = VECTORS_3D[total] || [];
+      let bondVecs = [];
+      let lpVecs = [];
+
+      if (total === 5) {
+        lpVecs = vectors.slice(0, state.lonePairs);
+        bondVecs = vectors.slice(state.lonePairs);
+      } else {
+        bondVecs = vectors.slice(0, bondList.length);
+        lpVecs = vectors.slice(bondList.length);
+      }
+
+      const items = [];
+
+      // Central 3D sphere at z = 0
+      items.push({
+        z: 0,
+        html: drawSphere(cx, cy, 27, "grad-center", state.centerAtom, 16, "1")
+      });
+
+      // 3D cylindrical bonds & outer 3D spheres
+      bondVecs.forEach((vec, index) => {
+        const p = rotate3D(vec, state.rotX, state.rotY);
+        const scale = 1 + p.z * 0.18;
+        const x = cx + p.x * bondDist * scale;
+        const y = cy + p.y * bondDist * scale;
+        const opacity = (0.72 + (p.z + 1) * 0.14).toFixed(2);
+        const r = Math.max(14, 21 * scale);
+        const label = state.customOuterLabels ? (state.customOuterLabels[index] || state.outerAtom) : state.outerAtom;
+
+        items.push({
+          z: p.z * 0.5,
+          html: drawBondLine(cx, cy, x, y, bondList[index], scale, opacity, p.z, 27, r)
+        });
+
+        items.push({
+          z: p.z,
+          html: drawSphere(x, y, r, "grad-outer", label, 13 * scale, opacity)
+        });
+      });
+
+      // 3D orbital lobes & glossy electron spheres for lone pairs
+      lpVecs.forEach((vec) => {
+        const p = rotate3D(vec, state.rotX, state.rotY);
+        const scale = 1 + p.z * 0.18;
+        const x = cx + p.x * lpDist * scale;
+        const y = cy + p.y * lpDist * scale;
+        const len = Math.hypot(x - cx, y - cy) || 1;
+        const angleDeg = (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
+        const perpX = -Math.sin((angleDeg * Math.PI) / 180) * 7.5 * scale;
+        const perpY = Math.cos((angleDeg * Math.PI) / 180) * 7.5 * scale;
+        const eR = 4.6 * scale;
+        const lobeLen = len + 18 * scale;
+        const lobeW = 24 * scale;
+
+        items.push({
+          z: p.z * 0.85,
+          html: `
+            <g opacity="${(0.78 + (p.z + 1) * 0.11).toFixed(2)}">
+              <path d="M 0,0 C ${(lobeLen * 0.45).toFixed(1)},${(-lobeW * 0.65).toFixed(1)} ${lobeLen.toFixed(1)},${(-lobeW).toFixed(1)} ${lobeLen.toFixed(1)},0 C ${lobeLen.toFixed(1)},${lobeW.toFixed(1)} ${(lobeLen * 0.45).toFixed(1)},${(lobeW * 0.65).toFixed(1)} 0,0 Z"
+                    transform="translate(${cx} ${cy}) rotate(${angleDeg.toFixed(1)})"
+                    fill="url(#grad-lobe)" stroke="var(--lone-pair)" stroke-width="1.5" stroke-opacity="0.55" />
+              <circle cx="${(x + perpX).toFixed(1)}" cy="${(y + perpY).toFixed(1)}" r="${eR.toFixed(1)}" fill="url(#grad-electron)" />
+              <circle cx="${(x - perpX).toFixed(1)}" cy="${(y - perpY).toFixed(1)}" r="${eR.toFixed(1)}" fill="url(#grad-electron)" />
+            </g>
+          `
+        });
+      });
+
+      // Optional 3D bond angle arcs
+      if (state.showAngles && bondVecs.length >= 2) {
+        const displayAngle = state.mode === "quiz" ? "?" : angleLabel;
+        if (total === 5 && bondVecs.length >= 3) {
+          // Show 90 deg axial-equatorial if both exist, plus 120 deg if 2+ equatorial exist
+          const eqCount = Math.max(0, 3 - state.lonePairs);
+          if (eqCount >= 2) {
+            items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[1], state.mode === "quiz" ? "?" : (state.lonePairs > 0 ? "< 120°" : "120°")));
+          }
+          if (eqCount >= 1 && bondVecs.length > eqCount) {
+            items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[eqCount], state.mode === "quiz" ? "?" : (state.lonePairs > 0 ? "< 90°" : "90°")));
+          }
+        } else {
+          items.push(drawAngleArc3D(cx, cy, bondVecs[0], bondVecs[1], displayAngle));
+        }
+      }
+
+      // Sort back-to-front by z
+      items.sort((a, b) => a.z - b.z);
+      svg.innerHTML = getSvgDefs() + items.map((item) => item.html).join("");
+    }
+
+    // 8. Event Listeners
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.single = p.single;
+      state.double = p.double;
+      state.triple = p.triple;
+      state.lonePairs = p.lonePairs;
+      state.centerAtom = p.center;
+      state.outerAtom = p.outer;
+      state.customOuterLabels = p.customOuter || null;
+      state.activePreset = key;
+      render();
+    }
+
+    function updateCount(key, delta) {
+      const total = state.single + state.double + state.triple + state.lonePairs;
+      if (delta > 0 && total >= MAX_GROUPS) return;
+      if (delta < 0 && state[key] <= 0) return;
+      state[key] += delta;
+      state.customOuterLabels = null;
+      state.activePreset = null;
+      render();
+    }
+
+    // 3D Drag-to-Rotate (touch + mouse)
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    svg.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      svg.classList.add("dragging");
+      svg.setPointerCapture(e.pointerId);
+    });
+
+    svg.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      state.rotY += dx * 0.012;
+      state.rotX += dy * 0.012;
+      render();
+    });
+
+    function stopDrag() {
+      isDragging = false;
+      svg.classList.remove("dragging");
+    }
+
+    svg.addEventListener("pointerup", stopDrag);
+    svg.addEventListener("pointercancel", stopDrag);
+
+    anglesToggleBtn.addEventListener("click", () => {
+      state.showAngles = !state.showAngles;
+      render();
+    });
+
+    resetViewBtn.addEventListener("click", () => {
+      state.rotX = 0.28;
+      state.rotY = -0.35;
+      render();
+    });
+
+    presetsBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".preset-btn");
+      if (btn) applyPreset(btn.dataset.preset);
+    });
+
+    centerSelect.addEventListener("change", () => {
+      state.centerAtom = centerSelect.value;
+      state.activePreset = null;
+      render();
+    });
+
+    outerSelect.addEventListener("change", () => {
+      state.outerAtom = outerSelect.value;
+      state.customOuterLabels = null;
+      state.activePreset = null;
+      render();
+    });
+
+    singleMinus.addEventListener("click", () => updateCount("single", -1));
+    singlePlus.addEventListener("click", () => updateCount("single", 1));
+    doubleMinus.addEventListener("click", () => updateCount("double", -1));
+    doublePlus.addEventListener("click", () => updateCount("double", 1));
+    tripleMinus.addEventListener("click", () => updateCount("triple", -1));
+    triplePlus.addEventListener("click", () => updateCount("triple", 1));
+    lpMinus.addEventListener("click", () => updateCount("lonePairs", -1));
+    lpPlus.addEventListener("click", () => updateCount("lonePairs", 1));
+
+    resetBtn.addEventListener("click", () => applyPreset("ch4"));
+
+    themeToggle.addEventListener("click", () => {
+      state.dark = !state.dark;
+      applyThemeUI();
+      try {
+        localStorage.setItem("vsepr-theme", state.dark ? "dark" : "light");
+      } catch (_) {}
+    });
+
+    // Load saved theme on startup
+    try {
+      if (localStorage.getItem("vsepr-theme") === "dark") {
+        state.dark = true;
+      }
+    } catch (_) {}
+    applyThemeUI();
+
+    // Quiz Mode Listeners
+    function setMode(mode) {
+      state.mode = mode;
+      quizFeedbackEl.classList.add("hidden");
+      if (mode === "quiz") {
+        state.single = 1;
+        state.double = 0;
+        state.triple = 0;
+        state.lonePairs = 0;
+        state.centerAtom = "A";
+        state.outerAtom = "X";
+        state.customOuterLabels = null;
+        state.activePreset = null;
+        state.quizAnswered = false;
+      } else {
+        applyPreset("ch4");
+        return;
+      }
+      render();
+    }
+
+    tabBuild.addEventListener("click", () => setMode("build"));
+    tabQuiz.addEventListener("click", () => setMode("quiz"));
+
+    quizCheckBtn.addEventListener("click", () => {
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+      const totalBonds = state.single + state.double + state.triple;
+      const sn = totalBonds + state.lonePairs;
+      const info = VSEPR_TABLE[`${totalBonds}-${state.lonePairs}`];
+
+      let isCorrect = info.mol === q.shape && sn === q.sn;
+      if (q.double !== undefined && state.double !== q.double) isCorrect = false;
+      if (q.single !== undefined && state.single !== q.single) isCorrect = false;
+      if (q.triple !== undefined && state.triple !== q.triple) isCorrect = false;
+
+      if (!state.quizAnswered) {
+        state.quizTotal += 1;
+        if (isCorrect) state.quizScore += 1;
+        state.quizAnswered = true;
+      }
+
+      quizFeedbackEl.classList.remove("hidden", "correct", "wrong");
+      if (isCorrect) {
+        quizFeedbackEl.classList.add("correct");
+        quizFeedbackEl.textContent = `Correct! ${info.mol} (${info.angle}) with Steric Number ${sn}.`;
+      } else {
+        quizFeedbackEl.classList.add("wrong");
+        quizFeedbackEl.textContent = `Not quite — you built ${info.mol} (SN ${sn}). Adjust your bonds or lone pairs and try again!`;
+      }
+      render();
+    });
+
+    quizNextBtn.addEventListener("click", () => {
+      state.quizIndex = (state.quizIndex + 1) % QUIZ_QUESTIONS.length;
+      state.single = 1;
+      state.double = 0;
+      state.triple = 0;
+      state.lonePairs = 0;
+      state.quizAnswered = false;
+      quizFeedbackEl.classList.add("hidden");
+      render();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
