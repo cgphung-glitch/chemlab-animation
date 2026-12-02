@@ -61,6 +61,27 @@
       gap: 14px;
     }
 
+    .layout-grid,
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .app {
+        max-width: 1080px;
+      }
+
+      .layout-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+        align-items: start;
+      }
+    }
+
     /* 3. Header & Theme Toggle */
     header {
       display: flex;
@@ -498,6 +519,8 @@
       <button id="tab-quiz" class="mode-tab" type="button">Quiz Mode</button>
     </nav>
 
+    <div class="layout-grid">
+      <div class="col-left">
     <section id="quiz-card" class="card hidden" aria-label="Practice quiz">
       <div class="quiz-header">
         <span class="section-label" style="margin-bottom: 0;">Challenge</span>
@@ -553,6 +576,8 @@
       </div>
     </section>
 
+      </div>
+      <div class="col-right">
     <section id="readout-card" class="card" aria-label="VSEPR geometry readout">
       <div class="readout-grid">
         <div class="stat">
@@ -658,6 +683,8 @@
       <button id="reset-btn" class="reset-btn" type="button">Reset to Methane (CH₄)</button>
       <p class="note">Single, double, and triple bonds each count as 1 electron group. Max 10 total groups.</p>
     </section>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1335,6 +1362,22 @@
       // Optional 3D polyhedral faces
       if (state.showFaces && bondVecs.length >= 3) {
         const rotatedBondPts = bondVecs.map((vec) => rotate3D(vec, state.rotX, state.rotY));
+
+        // For non-planar 3-bond shapes (e.g. Trigonal Pyramidal NH3), include the central atom as the pyramid apex
+        if (rotatedBondPts.length === 3) {
+          const p0 = rotatedBondPts[0], p1 = rotatedBondPts[1], p2 = rotatedBondPts[2];
+          const ab = { x: p1.x - p0.x, y: p1.y - p0.y, z: p1.z - p0.z };
+          const ac = { x: p2.x - p0.x, y: p2.y - p0.y, z: p2.z - p0.z };
+          const nx = ab.y * ac.z - ab.z * ac.y;
+          const ny = ab.z * ac.x - ab.x * ac.z;
+          const nz = ab.x * ac.y - ab.y * ac.x;
+          const mag = Math.hypot(nx, ny, nz) || 1;
+          const distFromCenter = Math.abs((p0.x * nx + p0.y * ny + p0.z * nz) / mag);
+          if (distFromCenter > 0.08) {
+            rotatedBondPts.push({ x: 0, y: 0, z: 0 });
+          }
+        }
+
         const faces = getPolyhedronFaces(rotatedBondPts);
 
         faces.forEach((faceIdx) => {
