@@ -277,6 +277,7 @@
     .canvas-bar {
       width: 100%;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -540,6 +541,7 @@
       <div class="canvas-bar">
         <span class="drag-hint">Drag molecule to rotate in 3D</span>
         <div class="canvas-actions">
+          <button id="faces-toggle-btn" class="view-btn" type="button" aria-pressed="false">Show Faces</button>
           <button id="angles-toggle-btn" class="view-btn" type="button" aria-pressed="false">Show Angles</button>
           <button id="reset-view-btn" class="view-btn" type="button">Reset View</button>
         </div>
@@ -673,6 +675,7 @@
       rotX: 0.28,
       rotY: -0.35,
       showAngles: false,
+      showFaces: false,
       dark: false,
       quizIndex: 0,
       quizScore: 0,
@@ -905,6 +908,7 @@
     const centerSelect = document.getElementById("center-select");
     const outerSelect = document.getElementById("outer-select");
     const presetsBar = document.getElementById("presets-bar");
+    const facesToggleBtn = document.getElementById("faces-toggle-btn");
     const anglesToggleBtn = document.getElementById("angles-toggle-btn");
     const resetViewBtn = document.getElementById("reset-view-btn");
     const tabBuild = document.getElementById("tab-build");
@@ -999,6 +1003,10 @@
         quizPromptEl.textContent = q.prompt;
         quizScoreEl.textContent = `Score: ${state.quizScore} / ${state.quizTotal}`;
       }
+
+      facesToggleBtn.classList.toggle("active", state.showFaces);
+      facesToggleBtn.setAttribute("aria-pressed", String(state.showFaces));
+      facesToggleBtn.textContent = state.showFaces ? "Hide Faces" : "Show Faces";
 
       anglesToggleBtn.classList.toggle("active", state.showAngles);
       anglesToggleBtn.setAttribute("aria-pressed", String(state.showAngles));
@@ -1160,6 +1168,73 @@
       };
     }
 
+    function orderCoplanarIndices(pts, indices, normal) {
+      const n = indices.length;
+      const center = indices.reduce(
+        (acc, idx) => ({ x: acc.x + pts[idx].x / n, y: acc.y + pts[idx].y / n, z: acc.z + pts[idx].z / n }),
+        { x: 0, y: 0, z: 0 }
+      );
+      const ref = { x: pts[indices[0]].x - center.x, y: pts[indices[0]].y - center.y, z: pts[indices[0]].z - center.z };
+      const refLen = Math.hypot(ref.x, ref.y, ref.z) || 1;
+      const u = { x: ref.x / refLen, y: ref.y / refLen, z: ref.z / refLen };
+      const v = {
+        x: normal.y * u.z - normal.z * u.y,
+        y: normal.z * u.x - normal.x * u.z,
+        z: normal.x * u.y - normal.y * u.x
+      };
+      return [...indices].sort((a, b) => {
+        const da = { x: pts[a].x - center.x, y: pts[a].y - center.y, z: pts[a].z - center.z };
+        const db = { x: pts[b].x - center.x, y: pts[b].y - center.y, z: pts[b].z - center.z };
+        const angA = Math.atan2(da.x * v.x + da.y * v.y + da.z * v.z, da.x * u.x + da.y * u.y + da.z * u.z);
+        const angB = Math.atan2(db.x * v.x + db.y * v.y + db.z * v.z, db.x * u.x + db.y * u.y + db.z * u.z);
+        return angA - angB;
+      });
+    }
+
+    function getPolyhedronFaces(pts) {
+      const n = pts.length;
+      if (n < 3) return [];
+      if (n === 3) return [[0, 1, 2]];
+
+      const seen = new Set();
+      const faces = [];
+
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          for (let k = j + 1; k < n; k++) {
+            const ab = { x: pts[j].x - pts[i].x, y: pts[j].y - pts[i].y, z: pts[j].z - pts[i].z };
+            const ac = { x: pts[k].x - pts[i].x, y: pts[k].y - pts[i].y, z: pts[k].z - pts[i].z };
+            const nx = ab.y * ac.z - ab.z * ac.y;
+            const ny = ab.z * ac.x - ab.x * ac.z;
+            const nz = ab.x * ac.y - ab.y * ac.x;
+            const mag = Math.hypot(nx, ny, nz);
+            if (mag < 1e-5) continue;
+
+            const normal = { x: nx / mag, y: ny / mag, z: nz / mag };
+            let pos = false;
+            let neg = false;
+            const onPlane = [];
+
+            for (let m = 0; m < n; m++) {
+              const d = (pts[m].x - pts[i].x) * normal.x + (pts[m].y - pts[i].y) * normal.y + (pts[m].z - pts[i].z) * normal.z;
+              if (d > 1e-4) pos = true;
+              else if (d < -1e-4) neg = true;
+              else onPlane.push(m);
+            }
+
+            if (!(pos && neg)) {
+              const key = onPlane.join(",");
+              if (!seen.has(key)) {
+                seen.add(key);
+                faces.push(orderCoplanarIndices(pts, onPlane, normal));
+              }
+            }
+          }
+        }
+      }
+      return faces;
+    }
+
     function drawMolecule(total, bondList, angleLabel) {
       const cx = 160;
       const cy = 160;
@@ -1257,6 +1332,41 @@
         }
       }
 
+      // Optional 3D polyhedral faces
+      if (state.showFaces && bondVecs.length >= 3) {
+        const rotatedBondPts = bondVecs.map((vec) => rotate3D(vec, state.rotX, state.rotY));
+        const faces = getPolyhedronFaces(rotatedBondPts);
+
+        faces.forEach((faceIdx) => {
+          const verts = faceIdx.map((idx) => rotatedBondPts[idx]);
+          const avgZ = verts.reduce((sum, v) => sum + v.z, 0) / verts.length;
+
+          // Compute rotated face normal for subtle 3D shading
+          const ab = { x: verts[1].x - verts[0].x, y: verts[1].y - verts[0].y, z: verts[1].z - verts[0].z };
+          const ac = { x: verts[2].x - verts[0].x, y: verts[2].y - verts[0].y, z: verts[2].z - verts[0].z };
+          const nx = ab.y * ac.z - ab.z * ac.y;
+          const ny = ab.z * ac.x - ab.x * ac.z;
+          const nz = ab.x * ac.y - ab.y * ac.x;
+          const mag = Math.hypot(nx, ny, nz) || 1;
+          const facing = Math.abs(nz / mag);
+
+          const polyPts = verts
+            .map((v) => {
+              const s = 1 + v.z * 0.18;
+              return `${(cx + v.x * bondDist * s).toFixed(1)},${(cy + v.y * bondDist * s).toFixed(1)}`;
+            })
+            .join(" ");
+
+          const fillOpacity = (0.08 + facing * 0.2).toFixed(2);
+          const strokeOpacity = (0.35 + (avgZ + 1) * 0.2).toFixed(2);
+
+          items.push({
+            z: avgZ - 0.02,
+            html: `<polygon points="${polyPts}" fill="var(--accent)" fill-opacity="${fillOpacity}" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round" stroke-opacity="${strokeOpacity}" />`
+          });
+        });
+      }
+
       // Sort back-to-front by z
       items.sort((a, b) => a.z - b.z);
       svg.innerHTML = getSvgDefs() + items.map((item) => item.html).join("");
@@ -1318,6 +1428,11 @@
 
     svg.addEventListener("pointerup", stopDrag);
     svg.addEventListener("pointercancel", stopDrag);
+
+    facesToggleBtn.addEventListener("click", () => {
+      state.showFaces = !state.showFaces;
+      render();
+    });
 
     anglesToggleBtn.addEventListener("click", () => {
       state.showAngles = !state.showAngles;
