@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystalline Lattice Structures Explorer</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* Custom scrollbar for scientific inspector panel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+  <!-- Main App Wrapper -->
+  <div class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+    
+    <!-- Top Header -->
+    <header class="shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between gap-3 z-20">
+      <div class="flex items-center gap-3">
+        <!-- Geometric Crystal SVG Icon -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <line x1="12" y1="22" x2="12" y2="12"></line>
+            <polyline points="21 7 12 12 3 7"></polyline>
+            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Crystalline Lattice Structures Explorer
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            Interactive 3D Crystallography, Unit Cell Geometry &amp; Bravais Reference
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Explorer Mode Switcher (Common Lattices vs 7 Crystal Systems) -->
+        <div class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <button id="app-mode-lattices" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+            Atomic Lattices
+          </button>
+          <button id="app-mode-systems" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            7 Crystal Systems
+          </button>
+        </div>
+
+        <!-- Bravais Reference Modal Trigger -->
+        <button id="open-bravais-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="hidden sm:inline">14 Bravais</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" aria-label="Toggle Dark or Light Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition shadow-sm flex items-center gap-2">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-indigo-600 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <span class="text-xs font-medium hidden md:inline" id="theme-label">Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      
+      <!-- Left / Top: Interactive 3D Viewport Stage -->
+      <section class="relative w-full lg:w-[58%] xl:w-[62%] h-[52vh] sm:h-[58vh] lg:h-full bg-slate-100 dark:bg-slate-950 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 select-none">
+        
+        <!-- 3D Canvas Container -->
+        <div id="canvas-container" class="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing overflow-hidden">
+          <!-- Three.js injects canvas here -->
+          
+          <!-- HTML Overlay Labels for Crystal Axes (a, b, c) -->
+          <div id="axis-label-a" class="pointer-events-none absolute px-1.5 py-0.5 rounded bg-rose-500/90 text-white font-mono text-xs font-bold shadow transition-opacity duration-200" style="transform: translate(-50%, -50%);">a</div>
+          <div id="axis-label-b" class="pointer-events-none absolute px-1.5 py-0.5 rounded bg-emerald-500/90 text-white font-mono text-xs font-bold shadow transition-opacity duration-200" style="transform: translate(-50%, -50%);">b</div>
+          <div id="axis-label-c" class="pointer-events-none absolute px-1.5 py-0.5 rounded bg-sky-500/90 text-white font-mono text-xs font-bold shadow transition-opacity duration-200" style="transform: translate(-50%, -50%);">c</div>
+
+          <!-- HTML Overlay Labels for Interaxial Angles (α, β, γ) in 7 Crystal Systems Mode -->
+          <div id="angle-label-alpha" class="pointer-events-none absolute px-1 py-0.2 rounded bg-amber-500/90 text-white font-mono text-[10px] font-bold shadow transition-opacity duration-200 opacity-0" style="transform: translate(-50%, -50%);">α</div>
+          <div id="angle-label-beta" class="pointer-events-none absolute px-1 py-0.2 rounded bg-purple-500/90 text-white font-mono text-[10px] font-bold shadow transition-opacity duration-200 opacity-0" style="transform: translate(-50%, -50%);">β</div>
+          <div id="angle-label-gamma" class="pointer-events-none absolute px-1 py-0.2 rounded bg-pink-500/90 text-white font-mono text-[10px] font-bold shadow transition-opacity duration-200 opacity-0" style="transform: translate(-50%, -50%);">γ</div>
+
+          <!-- Top-Left Badge: Current Lattice Title & Legend -->
+          <div class="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none flex flex-col gap-2 max-w-[calc(100%-6rem)]">
+            <div class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-2xl px-3.5 py-2.5 shadow-lg">
+              <div class="flex items-center gap-2">
+                <span id="viewport-badge-abbr" class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-bold">SC</span>
+                <h2 id="viewport-title" class="text-sm sm:text-base font-bold truncate">Simple Cubic</h2>
+              </div>
+              <!-- Dynamic Atom Role Legend -->
+              <div id="atom-legend" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-Right Quick Camera Actions -->
+          <div class="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col gap-2">
+            <button id="reset-camera-btn" title="Reset Camera View" class="p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-800 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg transition flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <button id="toggle-rotate-btn" title="Toggle Auto-Rotation" class="p-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 backdrop-blur-md border border-indigo-500 shadow-lg transition flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Interaction Hint Pill -->
+          <div class="hidden sm:flex absolute bottom-3 left-4 pointer-events-none items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-900/70 backdrop-blur px-2.5 py-1 rounded-full border border-slate-200/60 dark:border-slate-800/60">
+            <span>Drag to rotate</span>
+            <span>•</span>
+            <span>Scroll / Pinch to zoom</span>
+          </div>
+        </div>
+
+        <!-- Bottom Interactive Visualization Controls Bar -->
+        <div class="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-3 sm:px-4 sm:py-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            
+            <!-- Control 1: Atomic Radius Mode (Ball-and-Stick vs Space-Filling) -->
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Atomic Radii</span>
+              <div class="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+                <button id="mode-ball" class="py-1.5 px-2 rounded-lg text-xs font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+                  Lattice
+                </button>
+                <button id="mode-space" class="py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  Packing
+                </button>
+              </div>
+            </div>
+
+            <!-- Control 2: Cell Multiplicity (1x1x1 vs 2x2x2 Supercell) -->
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Cell Scale</span>
+              <div class="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+                <button id="cell-single" class="py-1.5 px-2 rounded-lg text-xs font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+                  1×1×1
+                </button>
+                <button id="cell-super" class="py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                  2×2×2
+                </button>
+              </div>
+            </div>
+
+            <!-- Control 3: Miller Indices Plane Selector -->
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Miller Plane (hkl)</span>
+              <select id="miller-select" class="w-full py-1.5 px-2.5 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="none">None (Hidden)</option>
+                <option value="100">(100) Basal / Face</option>
+                <option value="110">(110) Diagonal</option>
+                <option value="111">(111) Close-Packed</option>
+              </select>
+            </div>
+
+            <!-- Control 4: Wireframe & Axes Overlay Toggle -->
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Guides</span>
+              <button id="toggle-guides-btn" class="w-full py-1.5 px-2.5 rounded-xl text-xs font-medium bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition flex items-center justify-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500" id="guides-dot"></span>
+                <span>Edges &amp; Axes</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Lattice Selector & Crystallographic Inspector Panel -->
+      <aside class="w-full lg:w-[42%] xl:w-[38%] lg:h-full overflow-y-auto bg-white dark:bg-slate-900 p-4 sm:p-6 flex flex-col gap-5">
+        
+        <!-- Section 1A: Common Atomic Lattice Selector Grid (Shown in 'lattices' mode) -->
+        <div id="panel-lattices-selector">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Atomic Structure</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">6 Representative Lattices</span>
+          </div>
+          <div id="structure-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Buttons populated via JS -->
+          </div>
+        </div>
+
+        <!-- Section 1B: 7 Crystal Systems Selector & Bravais Centering Bar (Shown in 'systems' mode) -->
+        <div id="panel-systems-selector" class="hidden flex-col gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Crystal System</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">7 Symmetry Classes</span>
+            </div>
+            <div id="system-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- 7 Crystal System buttons populated via JS -->
+            </div>
+          </div>
+
+          <!-- Bravais Centering Selector & Hexagonal View Option -->
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Bravais Centering</span>
+              <span id="centering-desc" class="text-xs text-slate-600 dark:text-slate-300">Primitive (P)</span>
+            </div>
+            <div class="flex items-center gap-1.5" id="centering-buttons">
+              <!-- Valid centering buttons (P, I, F, C, R) populated via JS -->
+            </div>
+          </div>
+
+          <!-- Interactive Symmetry-Constrained Lattice Parameter Sliders -->
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Interactive Unit Cell Geometry</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Symmetry-constrained lengths &amp; angles</p>
+              </div>
+              <button id="reset-params-btn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 transition shadow-sm">
+                Reset Ideal
+              </button>
+            </div>
+
+            <!-- Sliders Grid: Axial Lengths (a, b, c) & Angles (α, β, γ) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <!-- Lengths Column -->
+              <div class="space-y-2.5 rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Axial Lengths (Relative)</div>
+                <!-- Slider a -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-rose-500 font-bold flex items-center gap-1">a <span id="lock-a" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-a" class="text-slate-700 dark:text-slate-200">1.00</span>
+                  </div>
+                  <input id="slider-a" type="range" min="0.65" max="1.55" step="0.01" value="1.00" class="w-full accent-rose-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+                <!-- Slider b -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-emerald-500 font-bold flex items-center gap-1">b <span id="lock-b" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-b" class="text-slate-700 dark:text-slate-200">1.00</span>
+                  </div>
+                  <input id="slider-b" type="range" min="0.65" max="1.55" step="0.01" value="1.00" class="w-full accent-emerald-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+                <!-- Slider c -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-sky-500 font-bold flex items-center gap-1">c <span id="lock-c" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-c" class="text-slate-700 dark:text-slate-200">1.00</span>
+                  </div>
+                  <input id="slider-c" type="range" min="0.65" max="1.75" step="0.01" value="1.00" class="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+              </div>
+
+              <!-- Angles Column -->
+              <div class="space-y-2.5 rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Interaxial Angles (°)</div>
+                <!-- Slider alpha -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-amber-500 font-bold flex items-center gap-1">α (b∠c) <span id="lock-alpha" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-alpha" class="text-slate-700 dark:text-slate-200">90°</span>
+                  </div>
+                  <input id="slider-alpha" type="range" min="55" max="125" step="1" value="90" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+                <!-- Slider beta -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-purple-500 font-bold flex items-center gap-1">β (a∠c) <span id="lock-beta" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-beta" class="text-slate-700 dark:text-slate-200">90°</span>
+                  </div>
+                  <input id="slider-beta" type="range" min="55" max="125" step="1" value="90" class="w-full accent-purple-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+                <!-- Slider gamma -->
+                <div>
+                  <div class="flex justify-between text-xs font-mono mb-1">
+                    <span class="text-pink-500 font-bold flex items-center gap-1">γ (a∠b) <span id="lock-gamma" class="text-[10px] text-slate-400"></span></span>
+                    <span id="val-gamma" class="text-slate-700 dark:text-slate-200">90°</span>
+                  </div>
+                  <input id="slider-gamma" type="range" min="55" max="125" step="1" value="90" class="w-full accent-pink-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Crystallographic Summary & Formula Breakdown -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="info-system-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mb-1">
+                Cubic Crystal System
+              </span>
+              <h2 id="info-name" class="text-xl font-bold text-slate-900 dark:text-white">Simple Cubic (SC)</h2>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="info-symbol-label" class="text-[10px] uppercase tracking-wider text-slate-400 block">Pearson / Symbol</span>
+              <span id="info-symbol" class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">cP1</span>
+            </div>
+          </div>
+
+          <p id="info-description" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <!-- Description -->
+          </p>
+
+          <!-- Core Metrics Grid -->
+          <div id="info-metrics-grid" class="grid grid-cols-2 gap-3 pt-1">
+            <!-- Metric 1: Atoms per Unit Cell (Z) or Lattice Points -->
+            <div class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+              <span id="info-metric1-label" class="text-[11px] text-slate-500 dark:text-slate-400 block">Atoms / Unit Cell (Z)</span>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="info-z" class="text-xl font-bold font-mono text-slate-900 dark:text-white">1</span>
+                <span id="info-z-breakdown" class="text-xs font-mono text-indigo-600 dark:text-indigo-400">8 × ⅛</span>
+              </div>
+            </div>
+
+            <!-- Metric 2: Coordination Number (CN) -->
+            <div class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+              <span id="info-metric2-label" class="text-[11px] text-slate-500 dark:text-slate-400 block">Coordination Number</span>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="info-cn" class="text-xl font-bold font-mono text-slate-900 dark:text-white">6</span>
+                <span id="info-cn-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">nearest neighbors</span>
+              </div>
+            </div>
+
+            <!-- Metric 3: Unit Cell Volume (Shown in 7 Crystal Systems mode) -->
+            <div id="info-vol-card" class="hidden col-span-2 rounded-xl bg-white dark:bg-slate-900 p-2.5 px-3 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Live Unit Cell Volume <span class="font-mono text-[10px]">(V = a·(b×c))</span></span>
+              <div class="flex items-baseline gap-1.5">
+                <span id="info-vol-val" class="text-sm font-bold font-mono text-indigo-600 dark:text-indigo-400">1.00</span>
+                <span class="text-[11px] text-slate-400">units³</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dedicated Lattice Points Fractional Coordinates (u, v, w) Card -->
+          <div id="info-coords-box" class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="info-coords-title" class="text-[11px] text-slate-400 uppercase font-semibold">Lattice Point Coordinates (u, v, w)</span>
+              <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">Click/hover to highlight</span>
+            </div>
+            <div id="info-coords-pills" class="flex flex-wrap gap-1.5">
+              <!-- Interactive Fractional Coordinate Pills populated via JS -->
+            </div>
+            <p id="info-coords-note" class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <!-- Fractional translation & corner equivalents note -->
+            </p>
+          </div>
+
+          <!-- Atomic Packing Factor (APF) Progress Bar (Shown in Lattices mode) -->
+          <div id="info-apf-box" class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-600 dark:text-slate-300">Atomic Packing Factor (APF)</span>
+              <span id="info-apf-text" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">52.4% (π/6)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="info-apf-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 52.4%;"></div>
+            </div>
+          </div>
+
+          <!-- Defining Symmetry Box (Shown in 7 Crystal Systems mode) -->
+          <div id="info-symmetry-box" class="hidden rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold block mb-1">Essential Symmetry Elements</span>
+            <p id="info-symmetry-text" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+              Four 3-fold rotational axes along cube body diagonals &lt;111&gt;
+            </p>
+          </div>
+
+          <!-- Lattice Parameters & Atomic Radius / Bravais Count Relation -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+              <span class="text-[11px] text-slate-400 uppercase font-semibold block mb-1">Lattice Constraints</span>
+              <div id="info-params-lengths" class="font-mono text-slate-800 dark:text-slate-200">a = b = c</div>
+              <div id="info-params-angles" class="font-mono text-slate-500 dark:text-slate-400 mt-0.5">α = β = γ = 90°</div>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-200/80 dark:border-slate-700/80">
+              <span id="info-rel-label" class="text-[11px] text-slate-400 uppercase font-semibold block mb-1">Radius &amp; Edge Relation</span>
+              <div id="info-radius-rel" class="font-mono text-slate-800 dark:text-slate-200">a = 2R</div>
+              <div id="info-close-packed" class="text-slate-500 dark:text-slate-400 mt-0.5">Direction: &lt;100&gt;</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Real-World Examples & Physical Properties -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Representative Materials &amp; Properties</h3>
+          <div id="info-examples" class="flex flex-wrap gap-2">
+            <!-- Material chips populated via JS -->
+          </div>
+          <p id="info-properties" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <!-- Physical properties text -->
+          </p>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal: 7 Crystal Systems & 14 Bravais Lattices Quick Reference -->
+  <div id="bravais-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">The 7 Crystal Systems &amp; 14 Bravais Lattices</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Classification of 3D periodic space lattices by unit cell symmetry</p>
+        </div>
+        <button id="close-bravais-btn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="bravais-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+          <strong class="text-indigo-700 dark:text-indigo-300">Centering Types Legend:</strong>
+          <span class="font-mono font-semibold">P</span> = Primitive (lattice points at corners only) •
+          <span class="font-mono font-semibold">I</span> = Body-Centered (extra point at cell center) •
+          <span class="font-mono font-semibold">F</span> = Face-Centered (extra points on all 6 faces) •
+          <span class="font-mono font-semibold">C / A / B</span> = Base-Centered (extra points on one pair of opposite faces).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CRYSTALLOGRAPHIC DATA DEFINITIONS
+     * ============================================================================
+     */
+    const CRYSTAL_DATA = {
+      sc: {
+        id: 'sc',
+        abbr: 'SC',
+        name: 'Simple Cubic',
+        symbol: 'cP1',
+        system: 'Cubic Crystal System',
+        description:
+          'The simplest Bravais lattice, consisting of one lattice point at each of the eight corners of a cube. Atoms touch directly along the cube edges, leaving a large central void.',
+        z: 1,
+        zBreakdown: '8 × ⅛ = 1',
+        cn: 6,
+        apf: 52.4,
+        apfFormula: '52.4% (π/6)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        radiusRel: 'a = 2R',
+        closePackedDir: 'Close-packed: <100>',
+        examples: ['Polonium (α-Po)', 'CsCl (sublattice)'],
+        properties:
+          'Due to its low Atomic Packing Factor (52.4%), Simple Cubic is rare among pure elements at ambient conditions—Polonium is the only known elemental metal crystallizing in SC.',
+        cellType: 'cubic',
+        packingRadius: 0.5, // touches along edge length 1.0 -> R = 0.5
+        ballRadius: 0.16,
+        legend: [
+          { label: 'Corner Atom (⅛ each)', color: '#38bdf8' }
+        ],
+        coordPills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner node' }
+        ],
+        coordNote: '1 lattice point per primitive cell; the 8 cube corners (0/1, 0/1, 0/1) are translationally equivalent.',
+        generateAtoms: () => {
+          const atoms = [];
+          for (let x of [0, 1]) {
+            for (let y of [0, 1]) {
+              for (let z of [0, 1]) {
+                atoms.push({ pos: [x, y, z], role: 'corner', color: 0x38bdf8, scale: 1 });
+              }
+            }
+          }
+          return atoms;
+        }
+      },
+
+      bcc: {
+        id: 'bcc',
+        abbr: 'BCC',
+        name: 'Body-Centered Cubic',
+        symbol: 'cI2',
+        system: 'Cubic Crystal System',
+        description:
+          'Features atoms at all eight cube corners plus a single unshared atom directly at the geometric center of the unit cell. Atoms touch along the body diagonal <111>.',
+        z: 2,
+        zBreakdown: '8 × ⅛ + 1 = 2',
+        cn: 8,
+        apf: 68.0,
+        apfFormula: '68.0% (√3π/8)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        radiusRel: 'a = 4R / √3',
+        closePackedDir: 'Close-packed: <111>',
+        examples: ['Iron (α-Fe)', 'Tungsten (W)', 'Chromium (Cr)', 'Sodium (Na)'],
+        properties:
+          'BCC metals lack truly close-packed planes, resulting in higher yield strength, higher ductile-to-brittle transition temperatures, and strong temperature-dependent mechanical behavior.',
+        cellType: 'cubic',
+        packingRadius: Math.sqrt(3) / 4, // ~0.4330
+        ballRadius: 0.15,
+        legend: [
+          { label: 'Corner (⅛)', color: '#38bdf8' },
+          { label: 'Body-Center (1)', color: '#f59e0b' }
+        ],
+        coordPills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner node' },
+          { label: '(½, ½, ½)', role: 'center', color: '#f59e0b', desc: 'Body center' }
+        ],
+        coordNote: '2 lattice points per cell: corner site at (0,0,0) plus interior body-centered site at (½,½,½).',
+        generateAtoms: () => {
+          const atoms = [];
+          for (let x of [0, 1]) {
+            for (let y of [0, 1]) {
+              for (let z of [0, 1]) {
+                atoms.push({ pos: [x, y, z], role: 'corner', color: 0x38bdf8, scale: 1 });
+              }
+            }
+          }
+          atoms.push({ pos: [0.5, 0.5, 0.5], role: 'center', color: 0xf59e0b, scale: 1 });
+          return atoms;
+        }
+      },
+
+      fcc: {
+        id: 'fcc',
+        abbr: 'FCC',
+        name: 'Face-Centered Cubic',
+        symbol: 'cF4',
+        system: 'Cubic Crystal System',
+        description:
+          'Contains atoms at all eight corners and at the center of each of the six cube faces. Atoms touch along the face diagonals <110>, achieving the maximum theoretical sphere packing density.',
+        z: 4,
+        zBreakdown: '8 × ⅛ + 6 × ½ = 4',
+        cn: 12,
+        apf: 74.0,
+        apfFormula: '74.0% (π/3√2)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        radiusRel: 'a = 2√2 R',
+        closePackedDir: 'Close-packed: <110> / {111}',
+        examples: ['Copper (Cu)', 'Gold (Au)', 'Aluminum (Al)', 'Silver (Ag)', 'Nickel (Ni)'],
+        properties:
+          'Possesses 12 close-packed {111}<110> slip systems, giving FCC metals exceptional ductility, malleability, and high electrical/thermal conductivity even at cryogenic temperatures.',
+        cellType: 'cubic',
+        packingRadius: Math.sqrt(2) / 4, // ~0.3536
+        ballRadius: 0.145,
+        legend: [
+          { label: 'Corner (⅛)', color: '#38bdf8' },
+          { label: 'Face-Center (½)', color: '#10b981' }
+        ],
+        coordPills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner' },
+          { label: '(½, ½, 0)', role: 'face', color: '#10b981', desc: 'ab face' },
+          { label: '(½, 0, ½)', role: 'face', color: '#10b981', desc: 'ac face' },
+          { label: '(0, ½, ½)', role: 'face', color: '#10b981', desc: 'bc face' }
+        ],
+        coordNote: '4 lattice points per cell: 1 corner site (0,0,0) and 3 independent face centers shared across opposite faces.',
+        generateAtoms: () => {
+          const atoms = [];
+          for (let x of [0, 1]) {
+            for (let y of [0, 1]) {
+              for (let z of [0, 1]) {
+                atoms.push({ pos: [x, y, z], role: 'corner', color: 0x38bdf8, scale: 1 });
+              }
+            }
+          }
+          const faces = [
+            [0.5, 0.5, 0], [0.5, 0.5, 1],
+            [0.5, 0, 0.5], [0.5, 1, 0.5],
+            [0, 0.5, 0.5], [1, 0.5, 0.5]
+          ];
+          faces.forEach(pos => atoms.push({ pos, role: 'face', color: 0x10b981, scale: 1 }));
+          return atoms;
+        }
+      },
+
+      hcp: {
+        id: 'hcp',
+        abbr: 'HCP',
+        name: 'Hexagonal Close-Packed',
+        symbol: 'hP2',
+        system: 'Hexagonal Crystal System',
+        description:
+          'Consists of two basal hexagonal layers (ABAB... stacking) with a mid-plane triangle of 3 interior atoms. Shares the 74% maximum packing efficiency of FCC but with lower slip symmetry.',
+        z: 6,
+        zBreakdown: '12×⅙ + 2×½ + 3 = 6 (prism)',
+        cn: 12,
+        apf: 74.0,
+        apfFormula: '74.0% (π/3√2)',
+        lengths: 'a = b ≠ c (c/a ≈ 1.633)',
+        angles: 'α = β = 90°, γ = 120°',
+        radiusRel: 'a = 2R',
+        closePackedDir: 'Basal Plane: (0001)',
+        examples: ['Magnesium (Mg)', 'Titanium (Ti)', 'Zinc (Zn)', 'Cobalt (Co)'],
+        properties:
+          'With fewer primary basal slip systems at room temperature than FCC, HCP metals exhibit anisotropic mechanical properties and often deform via mechanical twinning.',
+        cellType: 'hexagonal',
+        packingRadius: 0.34, // Scaled relative to normalized display prism
+        ballRadius: 0.135,
+        legend: [
+          { label: 'Basal Vertex', color: '#38bdf8' },
+          { label: 'Basal Center', color: '#10b981' },
+          { label: 'Mid-Plane (ABAB)', color: '#a855f7' }
+        ],
+        coordPills: [
+          { label: '(0, 0, 0)', role: 'basal-corner', color: '#38bdf8', desc: 'A-layer lattice' },
+          { label: '(⅔, ⅓, ½)', role: 'mid-plane', color: '#a855f7', desc: 'B-layer basis' }
+        ],
+        coordNote: 'Primitive hexagonal lattice (hP) with a 2-atom basis: A-layer at (0,0,0) and B-layer at (⅔,⅓,½) [or (⅓,⅔,½)].',
+        generateAtoms: () => {
+          const atoms = [];
+          const R_hex = 0.68; // Radius of hexagon in XZ plane
+          const H = 1.11;     // Ideal c/a * R_hex (~1.633 * 0.68)
+          // Top and bottom hexagonal layers
+          for (let y of [0, H]) {
+            atoms.push({ pos: [0, y, 0], role: 'basal-center', color: 0x10b981, scale: 1 });
+            for (let i = 0; i < 6; i++) {
+              const theta = (i * Math.PI) / 3;
+              atoms.push({
+                pos: [R_hex * Math.cos(theta), y, R_hex * Math.sin(theta)],
+                role: 'basal-corner',
+                color: 0x38bdf8,
+                scale: 1
+              });
+            }
+          }
+          // Mid-plane 3 interior atoms at y = H/2
+          const r_mid = R_hex / Math.sqrt(3);
+          for (let i = 0; i < 3; i++) {
+            const theta = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+            atoms.push({
+              pos: [r_mid * Math.cos(theta), H / 2, r_mid * Math.sin(theta)],
+              role: 'mid-plane',
+              color: 0xa855f7,
+              scale: 1
+            });
+          }
+          return atoms;
+        }
+      },
+
+      diamond: {
+        id: 'diamond',
+        abbr: 'DIA',
+        name: 'Diamond Cubic',
+        symbol: 'cF8',
+        system: 'Cubic Crystal System',
+        description:
+          'Formed by two interpenetrating FCC sublattices offset by (¼, ¼, ¼). Every atom is tetrahedrally bonded to 4 nearest neighbors via directional sp³ covalent bonds.',
+        z: 8,
+        zBreakdown: '4 (FCC) + 4 (tetrahedral) = 8',
+        cn: 4,
+        apf: 34.0,
+        apfFormula: '34.0% (√3π/16)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        radiusRel: 'a = 8R / √3',
+        closePackedDir: 'Bond angle: 109.47°',
+        examples: ['Silicon (Si)', 'Diamond (C)', 'Germanium (Ge)', 'Grey Tin (α-Sn)'],
+        properties:
+          'Very open structure (34% APF) stabilized by strong, directional covalent bonds rather than metallic close-packing. Foundation of modern semiconductor electronics and ultra-hard materials.',
+        cellType: 'cubic',
+        packingRadius: Math.sqrt(3) / 8, // ~0.2165
+        ballRadius: 0.125,
+        showBonds: true,
+        legend: [
+          { label: 'FCC Sublattice', color: '#38bdf8' },
+          { label: 'Tetrahedral Basis (¼,¼,¼)', color: '#f43f5e' }
+        ],
+        coordPills: [
+          { label: '(0,0,0) + FCC', role: 'fcc', color: '#38bdf8', desc: '4 FCC sites' },
+          { label: '(¼,¼,¼) + FCC', role: 'tetra', color: '#f43f5e', desc: '4 Tetrahedral' }
+        ],
+        coordNote: 'FCC Bravais lattice {(0,0,0), (½,½,0), (½,0,½), (0,½,½)} decorated with a 2-atom basis at (0,0,0) and (¼,¼,¼).',
+        generateAtoms: () => {
+          const atoms = [];
+          // FCC sites
+          for (let x of [0, 1]) {
+            for (let y of [0, 1]) {
+              for (let z of [0, 1]) {
+                atoms.push({ pos: [x, y, z], role: 'fcc', color: 0x38bdf8, scale: 1 });
+              }
+            }
+          }
+          const faces = [
+            [0.5, 0.5, 0], [0.5, 0.5, 1],
+            [0.5, 0, 0.5], [0.5, 1, 0.5],
+            [0, 0.5, 0.5], [1, 0.5, 0.5]
+          ];
+          faces.forEach(pos => atoms.push({ pos, role: 'fcc', color: 0x38bdf8, scale: 1 }));
+          // 4 interior tetrahedral sites
+          const tetra = [
+            [0.25, 0.25, 0.25],
+            [0.75, 0.75, 0.25],
+            [0.75, 0.25, 0.75],
+            [0.25, 0.75, 0.75]
+          ];
+          tetra.forEach(pos => atoms.push({ pos, role: 'tetra', color: 0xf43f5e, scale: 1 }));
+          return atoms;
+        }
+      },
+
+      nacl: {
+        id: 'nacl',
+        abbr: 'NaCl',
+        name: 'Rock Salt (Ionic)',
+        symbol: 'cF8',
+        system: 'Cubic Crystal System',
+        description:
+          'An ionic crystal structure consisting of two interpenetrating FCC lattices of cations (Na⁺) and anions (Cl⁻) displaced by ½ along a cube edge. Each ion is octahedrally coordinated.',
+        z: 8,
+        zBreakdown: '4 Na⁺ + 4 Cl⁻ (4 formula units)',
+        cn: 6,
+        apf: 67.0,
+        apfFormula: '~67% (radius-ratio dependent)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        radiusRel: 'a = 2(R₊ + R₋)',
+        closePackedDir: 'Octahedral Coordination (6:6)',
+        examples: ['Sodium Chloride (NaCl)', 'Magnesium Oxide (MgO)', 'Silver Bromide (AgBr)'],
+        properties:
+          'Electrostatic attraction between oppositely charged ions yields high melting points, brittle cleavage along {100} charge-neutral planes, and electrical insulation in the solid state.',
+        cellType: 'cubic',
+        packingRadius: 0.25, // Base scale; scaled per ion below
+        ballRadius: 0.13,
+        legend: [
+          { label: 'Cl⁻ Anion (FCC)', color: '#10b981' },
+          { label: 'Na⁺ Cation (Edge/Center)', color: '#8b5cf6' }
+        ],
+        coordPills: [
+          { label: 'Cl⁻: (0,0,0) + FCC', role: 'anion', color: '#10b981', desc: '4 Anions' },
+          { label: 'Na⁺: (½,0,0) + FCC', role: 'cation', color: '#8b5cf6', desc: '4 Cations' }
+        ],
+        coordNote: 'FCC Bravais lattice with Cl⁻ at (0,0,0) and Na⁺ shifted by (½,0,0) [equivalently (½,½,½)] occupying octahedral holes.',
+        generateAtoms: () => {
+          const atoms = [];
+          // Cl- (larger anions) on FCC sites
+          for (let x of [0, 1]) {
+            for (let y of [0, 1]) {
+              for (let z of [0, 1]) {
+                atoms.push({ pos: [x, y, z], role: 'anion', color: 0x10b981, scale: 1.18 });
+              }
+            }
+          }
+          const faces = [
+            [0.5, 0.5, 0], [0.5, 0.5, 1],
+            [0.5, 0, 0.5], [0.5, 1, 0.5],
+            [0, 0.5, 0.5], [1, 0.5, 0.5]
+          ];
+          faces.forEach(pos => atoms.push({ pos, role: 'anion', color: 0x10b981, scale: 1.18 }));
+
+          // Na+ (smaller cations) on 12 edge centers + 1 body center
+          const edges = [
+            [0.5, 0, 0], [0.5, 1, 0], [0.5, 0, 1], [0.5, 1, 1],
+            [0, 0.5, 0], [1, 0.5, 0], [0, 0.5, 1], [1, 0.5, 1],
+            [0, 0, 0.5], [1, 0, 0.5], [0, 1, 0.5], [1, 1, 0.5],
+            [0.5, 0.5, 0.5]
+          ];
+          edges.forEach(pos => atoms.push({ pos, role: 'cation', color: 0x8b5cf6, scale: 0.82 }));
+          return atoms;
+        }
+      }
+    };
+
+    const BRAVAIS_SYSTEMS = [
+      {
+        id: 'cubic',
+        name: '1. Cubic',
+        lattices: '3 Bravais Lattices (P, I, F)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ = 90°',
+        cnSummary: 'P: CN=6 | I: CN=8 | F: CN=12',
+        coordsSummary: 'P: (0,0,0) • I: +(½,½,½) • F: +(½,½,0), (½,0,½), (0,½,½)',
+        examples: 'Cu, Fe, NaCl, Diamond'
+      },
+      {
+        id: 'tetragonal',
+        name: '2. Tetragonal',
+        lattices: '2 Bravais Lattices (P, I)',
+        lengths: 'a = b ≠ c',
+        angles: 'α = β = γ = 90°',
+        cnSummary: 'P: CN=2 or 4 (c/a) | I: CN=8 (ideal) or 4+2',
+        coordsSummary: 'P: (0,0,0) • I: (0,0,0), (½,½,½)',
+        examples: 'White Tin (β-Sn), TiO₂ (Rutile)'
+      },
+      {
+        id: 'orthorhombic',
+        name: '3. Orthorhombic',
+        lattices: '4 Bravais Lattices (P, C, I, F)',
+        lengths: 'a ≠ b ≠ c',
+        angles: 'α = β = γ = 90°',
+        cnSummary: 'P: CN=2 (2+2+2) | C: CN=4 or 2 | I: CN=8 | F: CN=12',
+        coordsSummary: 'P: (0,0,0) • C: +(½,½,0) • I: +(½,½,½) • F: +(½,½,0)↻',
+        examples: 'Gallium, Sulfur, BaSO₄'
+      },
+      {
+        id: 'hexagonal',
+        name: '4. Hexagonal',
+        lattices: '1 Bravais Lattice (P)',
+        lengths: 'a = b ≠ c',
+        angles: 'α = β = 90°, γ = 120°',
+        cnSummary: 'P: CN=6 (in-plane basal) + 2 (along c) = 8',
+        coordsSummary: 'hP: (0,0,0) [8 corners (0/1, 0/1, 0/1) equivalent]',
+        examples: 'Mg, Ti, Zn, Graphite'
+      },
+      {
+        id: 'trigonal',
+        name: '5. Trigonal (Rhombohedral)',
+        lattices: '1 Bravais Lattice (R)',
+        lengths: 'a = b = c',
+        angles: 'α = β = γ ≠ 90°',
+        cnSummary: 'R: CN=6 (along 3 equal rhombohedral edges)',
+        coordsSummary: 'R: (0,0,0) [Hexagonal setting: (0,0,0), (⅔,⅓,⅓), (⅓,⅔,⅔)]',
+        examples: 'Quartz (SiO₂), Calcite (CaCO₃), Bi'
+      },
+      {
+        id: 'monoclinic',
+        name: '6. Monoclinic',
+        lattices: '2 Bravais Lattices (P, C)',
+        lengths: 'a ≠ b ≠ c',
+        angles: 'α = γ = 90°, β ≠ 90°',
+        cnSummary: 'P: CN=2 (along shortest axis) | C: CN=4 or 2',
+        coordsSummary: 'P: (0,0,0) • C: (0,0,0), (½,½,0)',
+        examples: 'Gypsum, Orthoclase Feldspar'
+      },
+      {
+        id: 'triclinic',
+        name: '7. Triclinic',
+        lattices: '1 Bravais Lattice (P)',
+        lengths: 'a ≠ b ≠ c',
+        angles: 'α ≠ β ≠ γ ≠ 90°',
+        cnSummary: 'P: CN=2 (inversion pair ±r_min along shortest edge)',
+        coordsSummary: 'aP: (0,0,0) [all 8 corners (0/1, 0/1, 0/1) equivalent]',
+        examples: 'K₂Cr₂O₇, Microcline, Turquoise'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 7 CRYSTAL SYSTEMS DEFINITIONS & SYMMETRY CONSTRAINTS
+     * ============================================================================
+     */
+    const CRYSTAL_SYSTEMS_DATA = {
+      cubic: {
+        id: 'cubic',
+        shortName: 'Cubic',
+        name: 'Cubic Crystal System',
+        bravaisCount: '3 Bravais (P, I, F)',
+        centerings: ['P', 'I', 'F'],
+        defaultCentering: 'P',
+        idealParams: { a: 1.0, b: 1.0, c: 1.0, alpha: 90, beta: 90, gamma: 90 },
+        locks: { a: false, b: 'a', c: 'a', alpha: true, beta: true, gamma: true },
+        lengthConstraintText: 'a = b = c',
+        angleConstraintText: 'α = β = γ = 90°',
+        symmetry: 'Four 3-fold rotational axes along cube body diagonals <111>',
+        cnByCentering: {
+          P: { value: '6', sub: 'along ±a, ±b, ±c' },
+          I: { value: '8', sub: 'along <111> diagonals' },
+          F: { value: '12', sub: 'along <110> face diag.' }
+        },
+        description:
+          'The highest-symmetry crystal system, characterized by three mutually perpendicular axes of equal length. Its hallmark symmetry is four 3-fold rotation axes along the cube diagonals.',
+        examples: ['Halite (NaCl)', 'Pyrite (FeS₂)', 'Copper (Cu)', 'Diamond (C)', 'Garnet'],
+        properties:
+          'Optical isotropy: cubic crystals refract light equally in all directions (single refractive index) and exhibit high geometric symmetry across physical properties.'
+      },
+      tetragonal: {
+        id: 'tetragonal',
+        shortName: 'Tetragonal',
+        name: 'Tetragonal Crystal System',
+        bravaisCount: '2 Bravais (P, I)',
+        centerings: ['P', 'I'],
+        defaultCentering: 'P',
+        idealParams: { a: 0.9, b: 0.9, c: 1.45, alpha: 90, beta: 90, gamma: 90 },
+        locks: { a: false, b: 'a', c: false, alpha: true, beta: true, gamma: true },
+        lengthConstraintText: 'a = b ≠ c',
+        angleConstraintText: 'α = β = γ = 90°',
+        symmetry: 'One 4-fold rotational (or rotoinversion) axis along c',
+        cnByCentering: {
+          P: { value: '4 (or 2)', sub: '4 in ab-plane if a < c' },
+          I: { value: '8 (or 4)', sub: '8 body-diag. neighbors' }
+        },
+        description:
+          'Formed by stretching or compressing a cubic lattice along one principal axis (c), resulting in a square basal cross-section (a = b) and a distinct vertical height (c).',
+        examples: ['Rutile (TiO₂)', 'Zircon (ZrSiO₄)', 'White Tin (β-Sn)', 'Chalcopyrite'],
+        properties:
+          'Uniaxial optical anisotropy: light traveling along the unique 4-fold c-axis experiences one refractive index, while perpendicular rays experience birefringence.'
+      },
+      orthorhombic: {
+        id: 'orthorhombic',
+        shortName: 'Orthorhombic',
+        name: 'Orthorhombic Crystal System',
+        bravaisCount: '4 Bravais (P, C, I, F)',
+        centerings: ['P', 'C', 'I', 'F'],
+        defaultCentering: 'P',
+        idealParams: { a: 0.8, b: 1.1, c: 1.45, alpha: 90, beta: 90, gamma: 90 },
+        locks: { a: false, b: false, c: false, alpha: true, beta: true, gamma: true },
+        lengthConstraintText: 'a ≠ b ≠ c',
+        angleConstraintText: 'α = β = γ = 90°',
+        symmetry: 'Three mutually perpendicular 2-fold axes and/or mirror planes',
+        cnByCentering: {
+          P: { value: '2 (2+2+2)', sub: 'along shortest axis' },
+          C: { value: '4 (or 2)', sub: 'ab-plane base centers' },
+          I: { value: '8', sub: '8 body-center vectors' },
+          F: { value: '12 (4×3)', sub: '3 face-center shells' }
+        },
+        description:
+          'A rectangular prism with three mutually perpendicular axes of unequal lengths (a ≠ b ≠ c). It is the only system that accommodates all four Bravais centering types (P, C, I, F).',
+        examples: ['Olivine ((Mg,Fe)₂SiO₄)', 'Topaz', 'Aragonite (CaCO₃)', 'Orthorhombic Sulfur'],
+        properties:
+          'Biaxial optical behavior with three distinct principal refractive indices along the three orthogonal crystallographic axes.'
+      },
+      hexagonal: {
+        id: 'hexagonal',
+        shortName: 'Hexagonal',
+        name: 'Hexagonal Crystal System',
+        bravaisCount: '1 Bravais (hP)',
+        centerings: ['P'],
+        defaultCentering: 'P',
+        idealParams: { a: 0.95, b: 0.95, c: 1.5, alpha: 90, beta: 90, gamma: 120 },
+        locks: { a: false, b: 'a', c: false, alpha: true, beta: true, gamma: true },
+        lengthConstraintText: 'a = b ≠ c',
+        angleConstraintText: 'α = β = 90°, γ = 120°',
+        symmetry: 'One 6-fold rotational (or rotoinversion) axis parallel to c',
+        cnByCentering: {
+          P: { value: '6 (+2 c)', sub: '6 basal (120°) + 2 axial' }
+        },
+        description:
+          'Defined by a primitive rhombic unit cell with a = b separated by γ = 120° in the basal plane, and a perpendicular c-axis. Three such primitive cells form a complete hexagonal prism.',
+        examples: ['Beryl (Emerald)', 'Graphite (C)', 'Zinc (Zn)', 'Apatite', 'Ice Ih (H₂O)'],
+        properties:
+          'Strong directional anisotropy between the basal plane (ab) and the unique 6-fold c-axis, governing cleavage in graphite and piezoelectricity in related structures.'
+      },
+      trigonal: {
+        id: 'trigonal',
+        shortName: 'Trigonal',
+        name: 'Trigonal / Rhombohedral System',
+        bravaisCount: '1 Bravais (hR)',
+        centerings: ['R'],
+        defaultCentering: 'R',
+        idealParams: { a: 1.05, b: 1.05, c: 1.05, alpha: 72, beta: 72, gamma: 72 },
+        locks: { a: false, b: 'a', c: 'a', alpha: false, beta: 'alpha', gamma: 'alpha' },
+        lengthConstraintText: 'a = b = c',
+        angleConstraintText: 'α = β = γ ≠ 90° (< 120°)',
+        symmetry: 'One 3-fold rotational (or rotoinversion) axis along body diagonal',
+        cnByCentering: {
+          R: { value: '6', sub: 'along 3 equal edges ±a,b,c' }
+        },
+        description:
+          'In its rhombohedral setting (R), the unit cell is a cube stretched or compressed along one body diagonal, keeping all three edges equal (a = b = c) and all interaxial angles equal (α = β = γ ≠ 90°).',
+        examples: ['Calcite (CaCO₃)', 'α-Quartz (SiO₂)', 'Corundum (Al₂O₃)', 'Bismuth (Bi)'],
+        properties:
+          'Famous for double refraction (birefringence) in calcite and strong piezoelectric coupling in α-quartz crystals used in precision oscillators.'
+      },
+      monoclinic: {
+        id: 'monoclinic',
+        shortName: 'Monoclinic',
+        name: 'Monoclinic Crystal System',
+        bravaisCount: '2 Bravais (P, C)',
+        centerings: ['P', 'C'],
+        defaultCentering: 'P',
+        idealParams: { a: 1.15, b: 0.9, c: 1.25, alpha: 90, beta: 112, gamma: 90 },
+        locks: { a: false, b: false, c: false, alpha: true, beta: false, gamma: true },
+        lengthConstraintText: 'a ≠ b ≠ c',
+        angleConstraintText: 'α = γ = 90°, β ≠ 90°',
+        symmetry: 'One 2-fold rotational axis (along b) and/or one mirror plane (ac)',
+        cnByCentering: {
+          P: { value: '2', sub: 'inversion pair ±r_min' },
+          C: { value: '4 (or 2)', sub: 'centered ab-plane nodes' }
+        },
+        description:
+          'Described by three unequal axial lengths where two angles are 90° (α = γ = 90°) while the third angle β is inclined away from 90°, creating a sheared rectangular prism.',
+        examples: ['Gypsum (CaSO₄·2H₂O)', 'Orthoclase Feldspar', 'Muscovite Mica', 'Clinopyroxene'],
+        properties:
+          'The single 2-fold symmetry axis constrains one principal optical/dielectric axis to align with b, while the remaining two rotate freely within the inclined ac plane.'
+      },
+      triclinic: {
+        id: 'triclinic',
+        shortName: 'Triclinic',
+        name: 'Triclinic Crystal System',
+        bravaisCount: '1 Bravais (aP)',
+        centerings: ['P'],
+        defaultCentering: 'P',
+        idealParams: { a: 0.95, b: 1.15, c: 1.3, alpha: 78, beta: 108, gamma: 102 },
+        locks: { a: false, b: false, c: false, alpha: false, beta: false, gamma: false },
+        lengthConstraintText: 'a ≠ b ≠ c',
+        angleConstraintText: 'α ≠ β ≠ γ ≠ 90°',
+        symmetry: 'No rotational or mirror symmetry (only identity 1 or inversion -1)',
+        cnByCentering: {
+          P: { value: '2', sub: 'inversion pair ±r_min' }
+        },
+        description:
+          'The lowest-symmetry crystal system: a general parallelepiped with three unequal edges and three unequal oblique angles. Adjust all six parameters freely in the sliders above.',
+        examples: ['Turquoise', 'Plagioclase Feldspar', 'Kyanite (Al₂SiO₅)', 'Copper Sulfate (CuSO₄·5H₂O)'],
+        properties:
+          'Complete lack of rotational axes means physical and optical tensor axes are completely unconstrained by crystal geometry.'
+      }
+    };
+
+    const CENTERING_LABELS = {
+      P: {
+        name: 'Primitive (P)',
+        z: 1,
+        breakdown: '8 × ⅛ = 1',
+        pills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner lattice point' }
+        ],
+        note: '1 lattice point per primitive cell; all 8 corners (0/1, 0/1, 0/1) are translationally equivalent.'
+      },
+      I: {
+        name: 'Body-Centered (I)',
+        z: 2,
+        breakdown: '8 × ⅛ + 1 = 2',
+        pills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner node' },
+          { label: '(½, ½, ½)', role: 'center', color: '#f59e0b', desc: 'Body center' }
+        ],
+        note: '2 lattice points per cell: corner site at (0,0,0) plus an interior body-centered point at (½,½,½).'
+      },
+      F: {
+        name: 'Face-Centered (F)',
+        z: 4,
+        breakdown: '8 × ⅛ + 6 × ½ = 4',
+        pills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner' },
+          { label: '(½, ½, 0)', role: 'face', color: '#10b981', desc: 'ab face' },
+          { label: '(½, 0, ½)', role: 'face', color: '#10b981', desc: 'ac face' },
+          { label: '(0, ½, ½)', role: 'face', color: '#10b981', desc: 'bc face' }
+        ],
+        note: '4 lattice points per cell: 1 corner (0,0,0) and 3 face-centered sites shared by adjacent unit cells.'
+      },
+      C: {
+        name: 'Base-Centered (C)',
+        z: 2,
+        breakdown: '8 × ⅛ + 2 × ½ = 2',
+        pills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Corner node' },
+          { label: '(½, ½, 0)', role: 'base', color: '#a855f7', desc: 'ab base center' }
+        ],
+        note: '2 lattice points per cell: corner node (0,0,0) plus centered points on the opposite ab basal faces (w = 0, 1).'
+      },
+      R: {
+        name: 'Rhombohedral Primitive (R)',
+        z: 1,
+        breakdown: '8 × ⅛ = 1',
+        pills: [
+          { label: '(0, 0, 0)', role: 'corner', color: '#38bdf8', desc: 'Rhombohedral corner' }
+        ],
+        note: '1 point at (0,0,0) in primitive rhombohedral axes (shown). In the triple hexagonal setting: (0,0,0), (⅔,⅓,⅓), (⅓,⅔,⅔).'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * APPLICATION STATE
+     * ============================================================================
+     */
+    const state = {
+      appMode: 'lattices',      // 'lattices' | 'systems'
+      currentLattice: 'sc',
+      currentSystem: 'cubic',
+      currentCentering: 'P',
+      systemParams: { ...CRYSTAL_SYSTEMS_DATA.cubic.idealParams },
+      highlightedRole: null,    // null | 'corner' | 'center' | 'face' | 'base' | 'basal-corner' | 'mid-plane' | 'fcc' | 'tetra' | 'anion' | 'cation'
+      radiusMode: 'ball',       // 'ball' | 'space'
+      cellScale: 1,             // 1 | 2
+      millerPlane: 'none',      // 'none' | '100' | '110' | '111'
+      showGuides: true,
+      autoRotate: true,
+      isDark: true
+    };
+
+    /**
+     * ============================================================================
+     * THREE.JS 3D VIEWPORT SETUP
+     * ============================================================================
+     */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Lighting Setup
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight1.position.set(5, 8, 6);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+    dirLight2.position.set(-6, -4, -5);
+    scene.add(dirLight2);
+
+    // Root Group for Crystal Assembly
+    const crystalGroup = new THREE.Group();
+    scene.add(crystalGroup);
+
+    // Sub-groups for clean clearing & updating
+    const atomsGroup = new THREE.Group();
+    const bondsGroup = new THREE.Group();
+    const edgesGroup = new THREE.Group();
+    const axesGroup = new THREE.Group();
+    const planeGroup = new THREE.Group();
+    const arcsGroup = new THREE.Group();
+
+    crystalGroup.add(atomsGroup, bondsGroup, edgesGroup, axesGroup, planeGroup, arcsGroup);
+
+    // Track 3D anchor points for HTML Axis & Angle Labels
+    let axisAnchors = {
+      a: new THREE.Vector3(1.2, 0, 0),
+      b: new THREE.Vector3(0, 0, 1.2),
+      c: new THREE.Vector3(0, 1.2, 0)
+    };
+
+    let angleAnchors = {
+      alpha: new THREE.Vector3(0, 0.25, 0.25),
+      beta: new THREE.Vector3(0.25, 0.25, 0),
+      gamma: new THREE.Vector3(0.25, 0, 0.25)
+    };
+
+    // Orbit Camera Spherical Coordinates
+    const spherical = {
+      radius: 3.6,
+      theta: Math.PI / 4,     // azimuth
+      phi: Math.PI / 2.6      // polar angle
+    };
+
+    function updateCameraPosition() {
+      const sinPhi = Math.sin(spherical.phi);
+      camera.position.set(
+        spherical.radius * sinPhi * Math.sin(spherical.theta),
+        spherical.radius * Math.cos(spherical.phi),
+        spherical.radius * sinPhi * Math.cos(spherical.theta)
+      );
+      camera.lookAt(0, 0, 0);
+    }
+    updateCameraPosition();
+
+    /**
+     * ============================================================================
+     * 3D GEOMETRY BUILDER
+     * ============================================================================
+     */
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const obj = group.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+        group.remove(obj);
+      }
+    }
+
+    function buildCrystalScene() {
+      clearGroup(atomsGroup);
+      clearGroup(bondsGroup);
+      clearGroup(edgesGroup);
+      clearGroup(axesGroup);
+      clearGroup(planeGroup);
+      clearGroup(arcsGroup);
+
+      if (state.appMode === 'systems') {
+        buildCrystalSystemScene();
+        return;
+      }
+
+      const data = CRYSTAL_DATA[state.currentLattice];
+      const baseAtoms = data.generateAtoms();
+      const N = state.cellScale; // 1 or 2
+
+      // Determine radius based on Ball-and-Stick vs Space-Filling
+      const baseR = state.radiusMode === 'space' ? data.packingRadius : data.ballRadius;
+
+      // Centering offset so the single cell or 2x2x2 supercell is centered at (0,0,0)
+      let offset = new THREE.Vector3(-0.5 * N, -0.5 * N, -0.5 * N);
+      if (data.cellType === 'hexagonal') {
+        const H = 1.11;
+        offset = new THREE.Vector3(
+          N === 2 ? -0.68 : 0,
+          -0.5 * H * N,
+          N === 2 ? -0.59 : 0
+        );
+      }
+
+      // Deduplicate atoms across shared faces/corners in 2x2x2 supercells
+      const placedMap = new Map();
+      const allAtomPositions = [];
+
+      const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
+
+      for (let ix = 0; ix < N; ix++) {
+        for (let iy = 0; iy < N; iy++) {
+          for (let iz = 0; iz < N; iz++) {
+            // Cell translation vector
+            let shift;
+            if (data.cellType === 'hexagonal') {
+              const R_hex = 0.68;
+              const H = 1.11;
+              // Hexagonal basis vectors in XZ plane
+              const ax = ix * (Math.sqrt(3) * R_hex) + iz * (Math.sqrt(3) * 0.5 * R_hex);
+              const az = iz * (1.5 * R_hex);
+              shift = new THREE.Vector3(ax, iy * H, az);
+            } else {
+              shift = new THREE.Vector3(ix, iy, iz);
+            }
+
+            // Build cell wireframe box/prism
+            buildUnitCellEdges(data.cellType, shift.clone().add(offset));
+
+            // Place atoms
+            baseAtoms.forEach(atom => {
+              const worldPos = new THREE.Vector3(atom.pos[0], atom.pos[1], atom.pos[2])
+                .add(shift)
+                .add(offset);
+
+              const key = `${worldPos.x.toFixed(3)},${worldPos.y.toFixed(3)},${worldPos.z.toFixed(3)}`;
+              if (!placedMap.has(key)) {
+                placedMap.set(key, true);
+                allAtomPositions.push({ pos: worldPos, role: atom.role });
+
+                const mat = new THREE.MeshStandardMaterial({
+                  color: atom.color,
+                  roughness: 0.25,
+                  metalness: 0.15
+                });
+                const mesh = new THREE.Mesh(sphereGeo, mat);
+                mesh.userData.role = atom.role;
+                mesh.userData.baseColor = atom.color;
+                mesh.position.copy(worldPos);
+                const r = baseR * (atom.scale || 1);
+                mesh.scale.set(r, r, r);
+                atomsGroup.add(mesh);
+              }
+            });
+          }
+        }
+      }
+
+      // Build covalent bonds for Diamond Cubic (when in Ball-and-Stick mode)
+      if (data.showBonds && state.radiusMode === 'ball') {
+        const bondThreshold = (Math.sqrt(3) / 4) * 1.05; // ~0.455
+        const bondMat = new THREE.MeshStandardMaterial({
+          color: state.isDark ? 0x94a3b8 : 0x64748b,
+          roughness: 0.4
+        });
+        for (let i = 0; i < allAtomPositions.length; i++) {
+          for (let j = i + 1; j < allAtomPositions.length; j++) {
+            const p1 = allAtomPositions[i].pos;
+            const p2 = allAtomPositions[j].pos;
+            const dist = p1.distanceTo(p2);
+            if (dist < bondThreshold) {
+              createCylinderBetween(p1, p2, 0.022, bondMat, bondsGroup);
+            }
+          }
+        }
+      }
+
+      // Build Crystal Axes (a, b, c) anchored at primary unit cell origin
+      buildCrystalAxes(data.cellType, offset);
+
+      // Build Miller Indices Plane inside primary unit cell
+      buildMillerPlane(data.cellType, offset);
+
+      // Apply visibility toggles
+      edgesGroup.visible = state.showGuides;
+      axesGroup.visible = state.showGuides;
+      arcsGroup.visible = false;
+      applyRoleHighlight();
+      updateAxisOverlayVisibility();
+    }
+
+    /**
+     * ============================================================================
+     * EXACT CRYSTALLOGRAPHIC BASIS VECTORS FOR THE 7 CRYSTAL SYSTEMS
+     * ============================================================================
+     */
+    function computeCrystallographicBasis(a, b, c, alphaDeg, betaDeg, gammaDeg) {
+      const deg2rad = Math.PI / 180;
+      const alpha = alphaDeg * deg2rad;
+      const beta = betaDeg * deg2rad;
+      const gamma = gammaDeg * deg2rad;
+
+      const cosA = Math.cos(alpha);
+      const cosB = Math.cos(beta);
+      const cosG = Math.cos(gamma);
+      const sinG = Math.max(0.05, Math.sin(gamma));
+
+      // Map crystallographic (a, b, c) into Three.js right-handed coordinates (X, Y=up, Z):
+      // vecA along +X
+      const vecA = new THREE.Vector3(a, 0, 0);
+
+      // vecB in the horizontal XZ plane at angle gamma from vecA
+      const vecB = new THREE.Vector3(b * cosG, 0, b * sinG);
+
+      // vecC in 3D space satisfying vecA·vecC = a*c*cos(beta) and vecB·vecC = b*c*cos(alpha)
+      const cx = c * cosB;
+      const cz = (c * (cosA - cosB * cosG)) / sinG;
+      const cySq = Math.max(0.04, c * c - cx * cx - cz * cz);
+      const cy = Math.sqrt(cySq);
+      const vecC = new THREE.Vector3(cx, cy, cz);
+
+      // Unit cell volume V = vecA · (vecB × vecC)
+      const volume = Math.abs(vecA.dot(new THREE.Vector3().crossVectors(vecB, vecC)));
+
+      return { vecA, vecB, vecC, volume };
+    }
+
+    function fracToWorld(u, v, w, vecA, vecB, vecC, offset) {
+      return new THREE.Vector3()
+        .addScaledVector(vecA, u)
+        .addScaledVector(vecB, v)
+        .addScaledVector(vecC, w)
+        .add(offset);
+    }
+
+    function buildCrystalSystemScene() {
+      const p = state.systemParams;
+      const { vecA, vecB, vecC, volume } = computeCrystallographicBasis(
+        p.a, p.b, p.c, p.alpha, p.beta, p.gamma
+      );
+
+      // Update live unit cell volume readout in inspector
+      const volEl = document.getElementById('info-vol-val');
+      if (volEl) volEl.textContent = volume.toFixed(2);
+
+      const N = state.cellScale;
+      // Center the 1x1x1 or 2x2x2 parallelepiped at world origin (0,0,0)
+      const offset = new THREE.Vector3()
+        .addScaledVector(vecA, -0.5 * N)
+        .addScaledVector(vecB, -0.5 * N)
+        .addScaledVector(vecC, -0.5 * N);
+
+      // Build fractional lattice points based on Bravais centering (P, I, F, C, R)
+      const unitPoints = [];
+      for (let u of [0, 1]) {
+        for (let v of [0, 1]) {
+          for (let w of [0, 1]) {
+            unitPoints.push({ frac: [u, v, w], color: 0x38bdf8, role: 'corner' });
+          }
+        }
+      }
+
+      if (state.currentCentering === 'I') {
+        unitPoints.push({ frac: [0.5, 0.5, 0.5], color: 0xf59e0b, role: 'center' });
+      } else if (state.currentCentering === 'F') {
+        const faces = [
+          [0.5, 0.5, 0], [0.5, 0.5, 1],
+          [0.5, 0, 0.5], [0.5, 1, 0.5],
+          [0, 0.5, 0.5], [1, 0.5, 0.5]
+        ];
+        faces.forEach(frac => unitPoints.push({ frac, color: 0x10b981, role: 'face' }));
+      } else if (state.currentCentering === 'C') {
+        // C-centering places points on the ab basal faces (w = 0 and w = 1)
+        unitPoints.push({ frac: [0.5, 0.5, 0], color: 0xa855f7, role: 'base' });
+        unitPoints.push({ frac: [0.5, 0.5, 1], color: 0xa855f7, role: 'base' });
+      }
+
+      // Compute sphere radius (scales appropriately in Packing mode using shortest axis)
+      const minEdge = Math.min(p.a, p.b, p.c);
+      const radius = state.radiusMode === 'space' ? minEdge * 0.44 : 0.13;
+
+      const placedMap = new Map();
+      const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
+      const edgeColor = state.isDark ? 0x64748b : 0x94a3b8;
+      const lineMat = new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.8 });
+
+      for (let ix = 0; ix < N; ix++) {
+        for (let iy = 0; iy < N; iy++) {
+          for (let iz = 0; iz < N; iz++) {
+            const cellOrigin = fracToWorld(ix, iy, iz, vecA, vecB, vecC, offset);
+
+            // 1. Parallelepiped wireframe edges (12 edges)
+            const c000 = fracToWorld(0, 0, 0, vecA, vecB, vecC, cellOrigin);
+            const c100 = fracToWorld(1, 0, 0, vecA, vecB, vecC, cellOrigin);
+            const c010 = fracToWorld(0, 1, 0, vecA, vecB, vecC, cellOrigin);
+            const c110 = fracToWorld(1, 1, 0, vecA, vecB, vecC, cellOrigin);
+            const c001 = fracToWorld(0, 0, 1, vecA, vecB, vecC, cellOrigin);
+            const c101 = fracToWorld(1, 0, 1, vecA, vecB, vecC, cellOrigin);
+            const c011 = fracToWorld(0, 1, 1, vecA, vecB, vecC, cellOrigin);
+            const c111 = fracToWorld(1, 1, 1, vecA, vecB, vecC, cellOrigin);
+
+            const edgePoints = [
+              c000, c100,  c010, c110,  c001, c101,  c011, c111,
+              c000, c010,  c100, c110,  c001, c011,  c101, c111,
+              c000, c001,  c100, c101,  c010, c011,  c110, c111
+            ];
+            const edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePoints);
+            edgesGroup.add(new THREE.LineSegments(edgeGeo, lineMat));
+
+            // 2. Place deduplicated lattice nodes
+            unitPoints.forEach(pt => {
+              const worldPos = fracToWorld(pt.frac[0], pt.frac[1], pt.frac[2], vecA, vecB, vecC, cellOrigin);
+              const key = `${worldPos.x.toFixed(3)},${worldPos.y.toFixed(3)},${worldPos.z.toFixed(3)}`;
+              if (!placedMap.has(key)) {
+                placedMap.set(key, true);
+                const mat = new THREE.MeshStandardMaterial({
+                  color: pt.color,
+                  roughness: 0.25,
+                  metalness: 0.15
+                });
+                const mesh = new THREE.Mesh(sphereGeo, mat);
+                mesh.userData.role = pt.role;
+                mesh.userData.baseColor = pt.color;
+                mesh.position.copy(worldPos);
+                mesh.scale.set(radius, radius, radius);
+                atomsGroup.add(mesh);
+              }
+            });
+          }
+        }
+      }
+
+      // 3. Draw hexagonal prism dashed reference outline when viewing Hexagonal system
+      if (state.currentSystem === 'hexagonal' && N === 1) {
+        const hexMat = new THREE.LineDashedMaterial({
+          color: 0x06b6d4,
+          dashSize: 0.06,
+          gapSize: 0.04,
+          transparent: true,
+          opacity: 0.65
+        });
+        // Add the two adjacent 120-degree rhombic cells completing the hexagonal prism
+        const extraCells = [
+          new THREE.Vector3().sub(vecA),
+          new THREE.Vector3().sub(vecB)
+        ];
+        extraCells.forEach(shift => {
+          const base = offset.clone().add(shift);
+          const p000 = fracToWorld(0, 0, 0, vecA, vecB, vecC, base);
+          const p100 = fracToWorld(1, 0, 0, vecA, vecB, vecC, base);
+          const p010 = fracToWorld(0, 1, 0, vecA, vecB, vecC, base);
+          const p110 = fracToWorld(1, 1, 0, vecA, vecB, vecC, base);
+          const p001 = fracToWorld(0, 0, 1, vecA, vecB, vecC, base);
+          const p101 = fracToWorld(1, 0, 1, vecA, vecB, vecC, base);
+          const p011 = fracToWorld(0, 1, 1, vecA, vecB, vecC, base);
+          const p111 = fracToWorld(1, 1, 1, vecA, vecB, vecC, base);
+
+          const pts = [
+            p000, p100, p010, p110, p001, p101, p011, p111,
+            p000, p010, p100, p110, p001, p011, p101, p111,
+            p000, p001, p100, p101, p010, p011, p110, p111
+          ];
+          const g = new THREE.BufferGeometry().setFromPoints(pts);
+          const segs = new THREE.LineSegments(g, hexMat);
+          segs.computeLineDistances();
+          edgesGroup.add(segs);
+        });
+      }
+
+      // 4. Crystallographic Basis Arrows (a, b, c) extending slightly past primary cell edges
+      const origin = offset.clone();
+      const dirA = vecA.clone().normalize();
+      const dirB = vecB.clone().normalize();
+      const dirC = vecC.clone().normalize();
+      const lenA = vecA.length() + 0.28;
+      const lenB = vecB.length() + 0.28;
+      const lenC = vecC.length() + 0.28;
+
+      axesGroup.add(
+        new THREE.ArrowHelper(dirA, origin, lenA, 0xf43f5e, 0.14, 0.08),
+        new THREE.ArrowHelper(dirB, origin, lenB, 0x10b981, 0.14, 0.08),
+        new THREE.ArrowHelper(dirC, origin, lenC, 0x0ea5e9, 0.14, 0.08)
+      );
+
+      axisAnchors = {
+        a: origin.clone().addScaledVector(dirA, lenA + 0.12),
+        b: origin.clone().addScaledVector(dirB, lenB + 0.12),
+        c: origin.clone().addScaledVector(dirC, lenC + 0.12)
+      };
+
+      // 5. Render 3D Interaxial Angle Arcs (α between b & c, β between a & c, γ between a & b)
+      buildAngleArc(origin, dirB, dirC, 0.34, 0xf59e0b, 'alpha');
+      buildAngleArc(origin, dirA, dirC, 0.30, 0xa855f7, 'beta');
+      buildAngleArc(origin, dirA, dirB, 0.38, 0xec4899, 'gamma');
+
+      // 6. Render Skewed Miller Plane (hkl) mapped directly onto vecA, vecB, vecC
+      if (state.millerPlane !== 'none') {
+        const planeMat = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          transparent: true,
+          opacity: 0.36,
+          side: THREE.DoubleSide,
+          roughness: 0.3,
+          depthWrite: false
+        });
+        const borderMat = new THREE.LineBasicMaterial({ color: 0xfbbf24 });
+
+        let fracVerts = [];
+        if (state.millerPlane === '100') {
+          fracVerts = [
+            [1, 0, 0], [1, 1, 0], [1, 1, 1],
+            [1, 0, 0], [1, 1, 1], [1, 0, 1]
+          ];
+        } else if (state.millerPlane === '110') {
+          fracVerts = [
+            [1, 0, 0], [0, 1, 0], [0, 1, 1],
+            [1, 0, 0], [0, 1, 1], [1, 0, 1]
+          ];
+        } else if (state.millerPlane === '111') {
+          fracVerts = [
+            [1, 0, 0], [0, 1, 0], [0, 0, 1]
+          ];
+        }
+
+        const worldVerts = [];
+        fracVerts.forEach(f => {
+          const wp = fracToWorld(f[0], f[1], f[2], vecA, vecB, vecC, origin);
+          worldVerts.push(wp.x, wp.y, wp.z);
+        });
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(worldVerts, 3));
+        geo.computeVertexNormals();
+        planeGroup.add(new THREE.Mesh(geo, planeMat));
+        planeGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), borderMat));
+      }
+
+      edgesGroup.visible = state.showGuides;
+      axesGroup.visible = state.showGuides;
+      arcsGroup.visible = state.showGuides;
+      applyRoleHighlight();
+      updateAxisOverlayVisibility();
+    }
+
+    function applyRoleHighlight() {
+      const activeRole = state.highlightedRole;
+      atomsGroup.children.forEach(mesh => {
+        if (!mesh.material) return;
+        const isMatch = !activeRole || mesh.userData.role === activeRole;
+        mesh.material.transparent = Boolean(activeRole);
+        mesh.material.opacity = isMatch ? 1.0 : 0.22;
+        if (activeRole && isMatch) {
+          mesh.material.emissive.setHex(mesh.userData.baseColor || 0x38bdf8);
+          mesh.material.emissiveIntensity = 0.38;
+        } else {
+          mesh.material.emissive.setHex(0x000000);
+          mesh.material.emissiveIntensity = 0;
+        }
+        mesh.material.needsUpdate = true;
+      });
+    }
+
+    function renderCoordinatePills(pills, noteText) {
+      const pillsContainer = document.getElementById('info-coords-pills');
+      const noteEl = document.getElementById('info-coords-note');
+      noteEl.textContent = noteText;
+
+      pillsContainer.innerHTML = pills
+        .map(pill => {
+          const isSelected = state.highlightedRole === pill.role;
+          return `
+            <button type="button" data-role="${pill.role}" class="coord-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs border transition cursor-pointer ${
+              isSelected
+                ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+                : 'bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700'
+            }">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pill.color};"></span>
+              <span class="font-semibold">${pill.label}</span>
+              <span class="font-sans text-[10px] ${isSelected ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}">${pill.desc}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      pillsContainer.querySelectorAll('.coord-pill').forEach(btn => {
+        const role = btn.dataset.role;
+        btn.addEventListener('mouseenter', () => {
+          if (!state.pinnedRole) {
+            state.highlightedRole = role;
+            applyRoleHighlight();
+          }
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (!state.pinnedRole) {
+            state.highlightedRole = null;
+            applyRoleHighlight();
+          }
+        });
+        btn.addEventListener('click', () => {
+          if (state.pinnedRole === role) {
+            state.pinnedRole = null;
+            state.highlightedRole = null;
+          } else {
+            state.pinnedRole = role;
+            state.highlightedRole = role;
+          }
+          renderCoordinatePills(pills, noteText);
+          applyRoleHighlight();
+        });
+      });
+    }
+
+    function buildAngleArc(origin, u1, u2, radius, colorHex, key) {
+      const segments = 24;
+      const pts = [];
+      const angle = u1.angleTo(u2);
+      const axis = new THREE.Vector3().crossVectors(u1, u2).normalize();
+
+      for (let i = 0; i <= segments; i++) {
+        const t = (i / segments) * angle;
+        const dir = u1.clone().applyAxisAngle(axis, t).multiplyScalar(radius);
+        pts.push(origin.clone().add(dir));
+      }
+
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({ color: colorHex });
+      arcsGroup.add(new THREE.Line(geo, mat));
+
+      // Place 2D label anchor at midpoint of the arc
+      const midDir = u1.clone().applyAxisAngle(axis, angle * 0.5).multiplyScalar(radius + 0.08);
+      angleAnchors[key] = origin.clone().add(midDir);
+    }
+
+    function createCylinderBetween(p1, p2, radius, material, targetGroup) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.copy(p1).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      targetGroup.add(mesh);
+    }
+
+    function buildUnitCellEdges(cellType, originOffset) {
+      const edgeColor = state.isDark ? 0x475569 : 0x94a3b8;
+      const lineMat = new THREE.LineBasicMaterial({
+        color: edgeColor,
+        transparent: true,
+        opacity: 0.75
+      });
+
+      if (cellType === 'cubic') {
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+        const lineSegs = new THREE.LineSegments(edgesGeo, lineMat);
+        lineSegs.position.set(0.5, 0.5, 0.5).add(originOffset);
+        edgesGroup.add(lineSegs);
+      } else if (cellType === 'hexagonal') {
+        const R_hex = 0.68;
+        const H = 1.11;
+        const points = [];
+        for (let i = 0; i < 6; i++) {
+          const t1 = (i * Math.PI) / 3;
+          const t2 = ((i + 1) * Math.PI) / 3;
+          const x1 = R_hex * Math.cos(t1), z1 = R_hex * Math.sin(t1);
+          const x2 = R_hex * Math.cos(t2), z2 = R_hex * Math.sin(t2);
+
+          // Bottom hex edge
+          points.push(new THREE.Vector3(x1, 0, z1), new THREE.Vector3(x2, 0, z2));
+          // Top hex edge
+          points.push(new THREE.Vector3(x1, H, z1), new THREE.Vector3(x2, H, z2));
+          // Vertical edge
+          points.push(new THREE.Vector3(x1, 0, z1), new THREE.Vector3(x1, H, z1));
+        }
+        const geo = new THREE.BufferGeometry().setFromPoints(points);
+        const lineSegs = new THREE.LineSegments(geo, lineMat);
+        lineSegs.position.copy(originOffset);
+        edgesGroup.add(lineSegs);
+      }
+    }
+
+    function buildCrystalAxes(cellType, originOffset) {
+      const axisLen = 1.25;
+      const origin = originOffset.clone();
+
+      // Axis a (X - Rose), Axis b (Z - Emerald), Axis c (Y - Sky)
+      const dirA = new THREE.Vector3(1, 0, 0);
+      const dirB = cellType === 'hexagonal'
+        ? new THREE.Vector3(Math.cos(Math.PI / 3), 0, Math.sin(Math.PI / 3))
+        : new THREE.Vector3(0, 0, 1);
+      const dirC = new THREE.Vector3(0, 1, 0);
+
+      const arrowA = new THREE.ArrowHelper(dirA, origin, axisLen, 0xf43f5e, 0.14, 0.08);
+      const arrowB = new THREE.ArrowHelper(dirB, origin, axisLen, 0x10b981, 0.14, 0.08);
+      const arrowC = new THREE.ArrowHelper(dirC, origin, axisLen, 0x0ea5e9, 0.14, 0.08);
+
+      axesGroup.add(arrowA, arrowB, arrowC);
+
+      axisAnchors = {
+        a: origin.clone().addScaledVector(dirA, axisLen + 0.12),
+        b: origin.clone().addScaledVector(dirB, axisLen + 0.12),
+        c: origin.clone().addScaledVector(dirC, axisLen + 0.12)
+      };
+    }
+
+    function buildMillerPlane(cellType, originOffset) {
+      if (state.millerPlane === 'none') return;
+
+      const planeMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.36,
+        side: THREE.DoubleSide,
+        roughness: 0.3,
+        depthWrite: false
+      });
+
+      const borderMat = new THREE.LineBasicMaterial({ color: 0xfbbf24 });
+
+      let vertices = [];
+      if (cellType === 'hexagonal') {
+        const R_hex = 0.68;
+        const H = 1.11;
+        if (state.millerPlane === '100' || state.millerPlane === '111') {
+          // Basal plane (0001) at mid-height
+          for (let i = 0; i < 6; i++) {
+            const t1 = (i * Math.PI) / 3;
+            const t2 = ((i + 1) * Math.PI) / 3;
+            vertices.push(
+              0, H * 0.5, 0,
+              R_hex * Math.cos(t1), H * 0.5, R_hex * Math.sin(t1),
+              R_hex * Math.cos(t2), H * 0.5, R_hex * Math.sin(t2)
+            );
+          }
+        } else {
+          // Prismatic vertical plane
+          vertices = [
+            -R_hex, 0, 0,
+             R_hex, 0, 0,
+             R_hex, H, 0,
+            -R_hex, 0, 0,
+             R_hex, H, 0,
+            -R_hex, H, 0
+          ];
+        }
+      } else {
+        // Cubic unit cell planes
+        if (state.millerPlane === '100') {
+          // Plane x = 1 (or mid-plane x = 0.5 for clarity)
+          vertices = [
+            1, 0, 0,  1, 1, 0,  1, 1, 1,
+            1, 0, 0,  1, 1, 1,  1, 0, 1
+          ];
+        } else if (state.millerPlane === '110') {
+          // Diagonal plane connecting (1,0,0), (0,1,0), (0,1,1), (1,0,1)
+          vertices = [
+            1, 0, 0,  0, 1, 0,  0, 1, 1,
+            1, 0, 0,  0, 1, 1,  1, 0, 1
+          ];
+        } else if (state.millerPlane === '111') {
+          // Close-packed triangle connecting (1,0,0), (0,1,0), (0,0,1)
+          vertices = [
+            1, 0, 0,
+            0, 1, 0,
+            0, 0, 1
+          ];
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geo.computeVertexNormals();
+
+      const mesh = new THREE.Mesh(geo, planeMat);
+      mesh.position.copy(originOffset);
+      planeGroup.add(mesh);
+
+      const edges = new THREE.EdgesGeometry(geo);
+      const border = new THREE.LineSegments(edges, borderMat);
+      border.position.copy(originOffset);
+      planeGroup.add(border);
+    }
+
+    /**
+     * ============================================================================
+     * PROJECT 3D AXIS LABELS TO 2D SCREEN OVERLAY
+     * ============================================================================
+     */
+    const labelEls = {
+      a: document.getElementById('axis-label-a'),
+      b: document.getElementById('axis-label-b'),
+      c: document.getElementById('axis-label-c')
+    };
+
+    const angleLabelEls = {
+      alpha: document.getElementById('angle-label-alpha'),
+      beta: document.getElementById('angle-label-beta'),
+      gamma: document.getElementById('angle-label-gamma')
+    };
+
+    function updateAxisOverlayVisibility() {
+      Object.values(labelEls).forEach(el => {
+        el.style.opacity = state.showGuides ? '1' : '0';
+      });
+      const showAngles = state.showGuides && state.appMode === 'systems';
+      Object.values(angleLabelEls).forEach(el => {
+        el.style.opacity = showAngles ? '1' : '0';
+      });
+    }
+
+    function updateAxisLabels2D() {
+      if (!state.showGuides) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      ['a', 'b', 'c'].forEach(key => {
+        const vec = axisAnchors[key].clone().project(camera);
+        const x = (vec.x * 0.5 + 0.5) * w;
+        const y = (-vec.y * 0.5 + 0.5) * h;
+        labelEls[key].style.left = `${x}px`;
+        labelEls[key].style.top = `${y}px`;
+      });
+
+      if (state.appMode === 'systems') {
+        ['alpha', 'beta', 'gamma'].forEach(key => {
+          const vec = angleAnchors[key].clone().project(camera);
+          const x = (vec.x * 0.5 + 0.5) * w;
+          const y = (-vec.y * 0.5 + 0.5) * h;
+          angleLabelEls[key].style.left = `${x}px`;
+          angleLabelEls[key].style.top = `${y}px`;
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * MOUSE & TOUCH CAMERA CONTROLS
+     * ============================================================================
+     */
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let initialPinchDist = null;
+
+    container.addEventListener('mousedown', e => {
+      isDragging = true;
+      prevPointer = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevPointer.x;
+      const dy = e.clientY - prevPointer.y;
+      prevPointer = { x: e.clientX, y: e.clientY };
+
+      spherical.theta -= dx * 0.008;
+      spherical.phi = Math.max(0.15, Math.min(Math.PI - 0.15, spherical.phi - dy * 0.008));
+      updateCameraPosition();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    container.addEventListener('wheel', e => {
+      e.preventDefault();
+      spherical.radius = Math.max(2.0, Math.min(8.5, spherical.radius + e.deltaY * 0.0025));
+      updateCameraPosition();
+    }, { passive: false });
+
+    // Touch Events (Single-finger rotate & Two-finger pinch zoom)
+    container.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        initialPinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', e => {
+      if (e.touches.length === 1 && isDragging) {
+        const dx = e.touches[0].clientX - prevPointer.x;
+        const dy = e.touches[0].clientY - prevPointer.y;
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+
+        spherical.theta -= dx * 0.009;
+        spherical.phi = Math.max(0.15, Math.min(Math.PI - 0.15, spherical.phi - dy * 0.009));
+        updateCameraPosition();
+      } else if (e.touches.length === 2 && initialPinchDist) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const delta = initialPinchDist - dist;
+        initialPinchDist = dist;
+
+        spherical.radius = Math.max(2.0, Math.min(8.5, spherical.radius + delta * 0.012));
+        updateCameraPosition();
+      }
+    }, { passive: false });
+
+    container.addEventListener('touchend', () => {
+      isDragging = false;
+      initialPinchDist = null;
+    });
+
+    /**
+     * ============================================================================
+     * UI RENDERING & STATE SYNCHRONIZATION
+     * ============================================================================
+     */
+    function renderSelectorButtons() {
+      const selectorContainer = document.getElementById('structure-selector');
+      selectorContainer.innerHTML = '';
+
+      Object.values(CRYSTAL_DATA).forEach(item => {
+        const isActive = item.id === state.currentLattice;
+        const btn = document.createElement('button');
+        btn.className = isActive
+          ? 'p-3 rounded-2xl text-left bg-indigo-600 text-white shadow-md shadow-indigo-500/20 border border-indigo-500 transition flex flex-col justify-between'
+          : 'p-3 rounded-2xl text-left bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition flex flex-col justify-between';
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="font-mono text-xs font-bold ${isActive ? 'text-indigo-200' : 'text-indigo-600 dark:text-indigo-400'}">${item.abbr}</span>
+            <span class="font-mono text-[10px] ${isActive ? 'text-indigo-200' : 'text-slate-400'}">${item.symbol}</span>
+          </div>
+          <span class="text-xs font-semibold leading-snug line-clamp-1">${item.name}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.currentLattice = item.id;
+          state.pinnedRole = null;
+          state.highlightedRole = null;
+          updateUI();
+          buildCrystalScene();
+        });
+
+        selectorContainer.appendChild(btn);
+      });
+    }
+
+    function renderSystemSelectorButtons() {
+      const sysContainer = document.getElementById('system-selector');
+      sysContainer.innerHTML = '';
+
+      Object.values(CRYSTAL_SYSTEMS_DATA).forEach((sys, idx) => {
+        const isActive = sys.id === state.currentSystem;
+        const btn = document.createElement('button');
+        btn.className = isActive
+          ? 'p-2.5 rounded-xl text-left bg-indigo-600 text-white shadow-md shadow-indigo-500/20 border border-indigo-500 transition flex flex-col justify-between'
+          : 'p-2.5 rounded-xl text-left bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition flex flex-col justify-between';
+
+        btn.innerHTML = `
+          <span class="font-mono text-[10px] ${isActive ? 'text-indigo-200' : 'text-indigo-600 dark:text-indigo-400'} font-bold">0${idx + 1}</span>
+          <span class="text-xs font-semibold leading-tight mt-0.5 truncate">${sys.shortName}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectCrystalSystem(sys.id);
+        });
+
+        sysContainer.appendChild(btn);
+      });
+    }
+
+    function selectCrystalSystem(systemId) {
+      state.currentSystem = systemId;
+      const sys = CRYSTAL_SYSTEMS_DATA[systemId];
+      state.currentCentering = sys.defaultCentering;
+      state.systemParams = { ...sys.idealParams };
+      state.pinnedRole = null;
+      state.highlightedRole = null;
+      updateUI();
+      buildCrystalScene();
+    }
+
+    function renderCenteringButtons() {
+      const sys = CRYSTAL_SYSTEMS_DATA[state.currentSystem];
+      const container = document.getElementById('centering-buttons');
+      const descEl = document.getElementById('centering-desc');
+      const info = CENTERING_LABELS[state.currentCentering] || CENTERING_LABELS.P;
+      descEl.textContent = info.name;
+
+      container.innerHTML = sys.centerings
+        .map(c => {
+          const active = c === state.currentCentering;
+          return `
+            <button data-centering="${c}" class="w-8 h-8 rounded-lg font-mono text-xs font-bold transition ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+              ${c}
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentCentering = btn.dataset.centering;
+          state.pinnedRole = null;
+          state.highlightedRole = null;
+          updateUI();
+          buildCrystalScene();
+        });
+      });
+    }
+
+    function syncParameterSlidersUI() {
+      const sys = CRYSTAL_SYSTEMS_DATA[state.currentSystem];
+      const p = state.systemParams;
+      const keys = ['a', 'b', 'c', 'alpha', 'beta', 'gamma'];
+
+      keys.forEach(k => {
+        const slider = document.getElementById(`slider-${k}`);
+        const valEl = document.getElementById(`val-${k}`);
+        const lockEl = document.getElementById(`lock-${k}`);
+        const lockRule = sys.locks[k];
+
+        slider.value = p[k];
+        valEl.textContent = ['alpha', 'beta', 'gamma'].includes(k)
+          ? `${Math.round(p[k])}°`
+          : Number(p[k]).toFixed(2);
+
+        if (lockRule === true) {
+          slider.disabled = true;
+          slider.classList.add('opacity-40', 'cursor-not-allowed');
+          lockEl.textContent = '🔒';
+        } else if (typeof lockRule === 'string') {
+          slider.disabled = true;
+          slider.classList.add('opacity-50', 'cursor-not-allowed');
+          lockEl.textContent = `= ${lockRule === 'alpha' ? 'α' : lockRule}`;
+        } else {
+          slider.disabled = false;
+          slider.classList.remove('opacity-40', 'opacity-50', 'cursor-not-allowed');
+          lockEl.textContent = '';
+        }
+      });
+    }
+
+    function updateInspectorPanel() {
+      if (state.appMode === 'systems') {
+        const sys = CRYSTAL_SYSTEMS_DATA[state.currentSystem];
+        const cInfo = CENTERING_LABELS[state.currentCentering] || CENTERING_LABELS.P;
+        const cnInfo = (sys.cnByCentering && sys.cnByCentering[state.currentCentering]) || { value: '6', sub: 'nearest neighbors' };
+        const p = state.systemParams;
+        const { volume } = computeCrystallographicBasis(p.a, p.b, p.c, p.alpha, p.beta, p.gamma);
+
+        // Viewport Overlay Badge & Legend
+        document.getElementById('viewport-badge-abbr').textContent = `${sys.shortName.toUpperCase()} (${state.currentCentering})`;
+        document.getElementById('viewport-title').textContent = sys.name;
+
+        const legendItems = [{ label: 'Corner Node (⅛)', color: '#38bdf8' }];
+        if (state.currentCentering === 'I') legendItems.push({ label: 'Body-Center (1)', color: '#f59e0b' });
+        if (state.currentCentering === 'F') legendItems.push({ label: 'Face-Center (½)', color: '#10b981' });
+        if (state.currentCentering === 'C') legendItems.push({ label: 'Base-Center (½)', color: '#a855f7' });
+
+        document.getElementById('atom-legend').innerHTML = legendItems
+          .map(
+            l => `
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${l.color};"></span>
+              <span>${l.label}</span>
+            </span>`
+          )
+          .join('');
+
+        // Inspector Fields
+        document.getElementById('info-system-badge').textContent = sys.bravaisCount;
+        document.getElementById('info-name').textContent = sys.name;
+        document.getElementById('info-symbol-label').textContent = 'Centering';
+        document.getElementById('info-symbol').textContent = cInfo.name.split(' ')[0] + ` (${state.currentCentering})`;
+        document.getElementById('info-description').textContent = sys.description;
+
+        document.getElementById('info-metric1-label').textContent = 'Lattice Points / Cell';
+        document.getElementById('info-z').textContent = cInfo.z;
+        document.getElementById('info-z-breakdown').textContent = cInfo.breakdown;
+
+        document.getElementById('info-metric2-label').textContent = 'Coordination Number';
+        document.getElementById('info-cn').textContent = cnInfo.value;
+        document.getElementById('info-cn-sub').textContent = cnInfo.sub;
+
+        document.getElementById('info-vol-card').classList.remove('hidden');
+        document.getElementById('info-vol-val').textContent = volume.toFixed(2);
+
+        document.getElementById('info-coords-title').textContent = 'Lattice Point Coordinates (u, v, w)';
+        renderCoordinatePills(cInfo.pills, cInfo.note);
+
+        document.getElementById('info-apf-box').classList.add('hidden');
+        document.getElementById('info-symmetry-box').classList.remove('hidden');
+        document.getElementById('info-symmetry-text').textContent = sys.symmetry;
+
+        document.getElementById('info-params-lengths').textContent = sys.lengthConstraintText;
+        document.getElementById('info-params-angles').textContent = sys.angleConstraintText;
+
+        document.getElementById('info-rel-label').textContent = 'Live Cell Dimensions';
+        document.getElementById('info-radius-rel').textContent = `a=${p.a.toFixed(2)}, b=${p.b.toFixed(2)}, c=${p.c.toFixed(2)}`;
+        document.getElementById('info-close-packed').textContent = `α=${p.alpha}°, β=${p.beta}°, γ=${p.gamma}°`;
+
+        document.getElementById('info-examples').innerHTML = sys.examples
+          .map(
+            ex => `
+            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm">
+              ${ex}
+            </span>`
+          )
+          .join('');
+        document.getElementById('info-properties').textContent = sys.properties;
+        return;
+      }
+
+      // Common Atomic Lattices Mode
+      const data = CRYSTAL_DATA[state.currentLattice];
+
+      // Viewport Overlay Title & Legend
+      document.getElementById('viewport-badge-abbr').textContent = data.abbr;
+      document.getElementById('viewport-title').textContent = data.name;
+
+      const legendEl = document.getElementById('atom-legend');
+      legendEl.innerHTML = data.legend
+        .map(
+          l => `
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${l.color};"></span>
+            <span>${l.label}</span>
+          </span>`
+        )
+        .join('');
+
+      // Inspector Data Fields
+      document.getElementById('info-system-badge').textContent = data.system;
+      document.getElementById('info-name').textContent = `${data.name} (${data.abbr})`;
+      document.getElementById('info-symbol-label').textContent = 'Pearson / Symbol';
+      document.getElementById('info-symbol').textContent = data.symbol;
+      document.getElementById('info-description').textContent = data.description;
+
+      document.getElementById('info-metric1-label').textContent = 'Atoms / Unit Cell (Z)';
+      document.getElementById('info-z').textContent = data.z;
+      document.getElementById('info-z-breakdown').textContent = data.zBreakdown;
+
+      document.getElementById('info-metric2-label').textContent = 'Coordination Number';
+      document.getElementById('info-cn').textContent = data.cn;
+      document.getElementById('info-cn-sub').textContent = 'nearest neighbors';
+
+      document.getElementById('info-vol-card').classList.add('hidden');
+      document.getElementById('info-coords-title').textContent = 'Lattice Points & Basis (u, v, w)';
+      renderCoordinatePills(data.coordPills, data.coordNote);
+
+      document.getElementById('info-apf-box').classList.remove('hidden');
+      document.getElementById('info-symmetry-box').classList.add('hidden');
+      document.getElementById('info-apf-text').textContent = data.apfFormula;
+      document.getElementById('info-apf-bar').style.width = `${data.apf}%`;
+
+      document.getElementById('info-params-lengths').textContent = data.lengths;
+      document.getElementById('info-params-angles').textContent = data.angles;
+      document.getElementById('info-rel-label').textContent = 'Radius & Edge Relation';
+      document.getElementById('info-radius-rel').textContent = data.radiusRel;
+      document.getElementById('info-close-packed').textContent = data.closePackedDir;
+
+      // Examples Chips
+      const examplesEl = document.getElementById('info-examples');
+      examplesEl.innerHTML = data.examples
+        .map(
+          ex => `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm">
+            ${ex}
+          </span>`
+        )
+        .join('');
+
+      document.getElementById('info-properties').textContent = data.properties;
+    }
+
+    function updateControlButtonsUI() {
+      const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400'];
+
+      // Top App Mode Switcher
+      const btnLattices = document.getElementById('app-mode-lattices');
+      const btnSystems = document.getElementById('app-mode-systems');
+      const panelLattices = document.getElementById('panel-lattices-selector');
+      const panelSystems = document.getElementById('panel-systems-selector');
+
+      if (state.appMode === 'lattices') {
+        btnLattices.classList.add(...activeClasses);
+        btnLattices.classList.remove(...inactiveClasses);
+        btnSystems.classList.remove(...activeClasses);
+        btnSystems.classList.add(...inactiveClasses);
+        panelLattices.classList.remove('hidden');
+        panelSystems.classList.add('hidden');
+        panelSystems.classList.remove('flex');
+      } else {
+        btnSystems.classList.add(...activeClasses);
+        btnSystems.classList.remove(...inactiveClasses);
+        btnLattices.classList.remove(...activeClasses);
+        btnLattices.classList.add(...inactiveClasses);
+        panelLattices.classList.add('hidden');
+        panelSystems.classList.remove('hidden');
+        panelSystems.classList.add('flex');
+      }
+
+      const modeBall = document.getElementById('mode-ball');
+      const modeSpace = document.getElementById('mode-space');
+      if (state.radiusMode === 'ball') {
+        modeBall.classList.add(...activeClasses);
+        modeBall.classList.remove(...inactiveClasses);
+        modeSpace.classList.remove(...activeClasses);
+        modeSpace.classList.add(...inactiveClasses);
+      } else {
+        modeSpace.classList.add(...activeClasses);
+        modeSpace.classList.remove(...inactiveClasses);
+        modeBall.classList.remove(...activeClasses);
+        modeBall.classList.add(...inactiveClasses);
+      }
+
+      const cellSingle = document.getElementById('cell-single');
+      const cellSuper = document.getElementById('cell-super');
+      if (state.cellScale === 1) {
+        cellSingle.classList.add(...activeClasses);
+        cellSingle.classList.remove(...inactiveClasses);
+        cellSuper.classList.remove(...activeClasses);
+        cellSuper.classList.add(...inactiveClasses);
+      } else {
+        cellSuper.classList.add(...activeClasses);
+        cellSuper.classList.remove(...inactiveClasses);
+        cellSingle.classList.remove(...activeClasses);
+        cellSingle.classList.add(...inactiveClasses);
+      }
+
+      const guidesDot = document.getElementById('guides-dot');
+      guidesDot.className = state.showGuides
+        ? 'w-2 h-2 rounded-full bg-indigo-500'
+        : 'w-2 h-2 rounded-full bg-slate-400';
+
+      const rotateBtn = document.getElementById('toggle-rotate-btn');
+      if (state.autoRotate) {
+        rotateBtn.className = 'p-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 backdrop-blur-md border border-indigo-500 shadow-lg transition flex items-center justify-center';
+      } else {
+        rotateBtn.className = 'p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-800 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-lg transition flex items-center justify-center';
+      }
+    }
+
+    function updateUI() {
+      if (state.appMode === 'lattices') {
+        renderSelectorButtons();
+      } else {
+        renderSystemSelectorButtons();
+        renderCenteringButtons();
+        syncParameterSlidersUI();
+      }
+      updateInspectorPanel();
+      updateControlButtonsUI();
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS FOR CONTROLS & THEME TOGGLE
+     * ============================================================================
+     */
+    // Top App Mode Switcher Listeners
+    document.getElementById('app-mode-lattices').addEventListener('click', () => {
+      state.appMode = 'lattices';
+      state.pinnedRole = null;
+      state.highlightedRole = null;
+      updateUI();
+      buildCrystalScene();
+    });
+
+    document.getElementById('app-mode-systems').addEventListener('click', () => {
+      state.appMode = 'systems';
+      state.pinnedRole = null;
+      state.highlightedRole = null;
+      updateUI();
+      buildCrystalScene();
+    });
+
+    document.getElementById('app-mode-systems').addEventListener('click', () => {
+      state.appMode = 'systems';
+      updateUI();
+      buildCrystalScene();
+    });
+
+    // Live Symmetry-Constrained Parameter Sliders
+    ['a', 'b', 'c', 'alpha', 'beta', 'gamma'].forEach(paramKey => {
+      const slider = document.getElementById(`slider-${paramKey}`);
+      slider.addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        const sys = CRYSTAL_SYSTEMS_DATA[state.currentSystem];
+        state.systemParams[paramKey] = val;
+
+        // Propagate symmetry-linked parameters automatically
+        Object.entries(sys.locks).forEach(([targetKey, rule]) => {
+          if (rule === paramKey) {
+            state.systemParams[targetKey] = val;
+          }
+        });
+
+        syncParameterSlidersUI();
+        updateInspectorPanel();
+        buildCrystalScene();
+      });
+    });
+
+    // Reset Ideal Proportions Button
+    document.getElementById('reset-params-btn').addEventListener('click', () => {
+      const sys = CRYSTAL_SYSTEMS_DATA[state.currentSystem];
+      state.systemParams = { ...sys.idealParams };
+      syncParameterSlidersUI();
+      updateInspectorPanel();
+      buildCrystalScene();
+    });
+
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+
+    themeToggleBtn.addEventListener('click', () => {
+      state.isDark = !state.isDark;
+      document.documentElement.classList.toggle('dark', state.isDark);
+      themeLabel.textContent = state.isDark ? 'Light Mode' : 'Dark Mode';
+
+      // Adjust 3D lighting & rebuild edge wireframe colors for contrast
+      ambientLight.intensity = state.isDark ? 0.65 : 0.8;
+      buildCrystalScene();
+    });
+
+    // Atomic Radius Mode
+    document.getElementById('mode-ball').addEventListener('click', () => {
+      state.radiusMode = 'ball';
+      updateControlButtonsUI();
+      buildCrystalScene();
+    });
+
+    document.getElementById('mode-space').addEventListener('click', () => {
+      state.radiusMode = 'space';
+      updateControlButtonsUI();
+      buildCrystalScene();
+    });
+
+    // Cell Multiplicity (1x1x1 vs 2x2x2)
+    document.getElementById('cell-single').addEventListener('click', () => {
+      state.cellScale = 1;
+      spherical.radius = 3.6;
+      updateCameraPosition();
+      updateControlButtonsUI();
+      buildCrystalScene();
+    });
+
+    document.getElementById('cell-super').addEventListener('click', () => {
+      state.cellScale = 2;
+      spherical.radius = 5.4;
+      updateCameraPosition();
+      updateControlButtonsUI();
+      buildCrystalScene();
+    });
+
+    // Miller Plane Dropdown
+    document.getElementById('miller-select').addEventListener('change', e => {
+      state.millerPlane = e.target.value;
+      buildCrystalScene();
+    });
+
+    // Toggle Guides (Edges & Axes)
+    document.getElementById('toggle-guides-btn').addEventListener('click', () => {
+      state.showGuides = !state.showGuides;
+      edgesGroup.visible = state.showGuides;
+      axesGroup.visible = state.showGuides;
+      arcsGroup.visible = state.showGuides && state.appMode === 'systems';
+      updateAxisOverlayVisibility();
+      updateControlButtonsUI();
+    });
+
+    // Auto-Rotation Toggle
+    document.getElementById('toggle-rotate-btn').addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      updateControlButtonsUI();
+    });
+
+    // Reset Camera
+    document.getElementById('reset-camera-btn').addEventListener('click', () => {
+      spherical.radius = state.cellScale === 2 ? 5.4 : 3.6;
+      spherical.theta = Math.PI / 4;
+      spherical.phi = Math.PI / 2.6;
+      updateCameraPosition();
+    });
+
+    // Modal: 7 Crystal Systems & 14 Bravais Lattices
+    const bravaisModal = document.getElementById('bravais-modal');
+    const bravaisGrid = document.getElementById('bravais-grid');
+
+    bravaisGrid.innerHTML = BRAVAIS_SYSTEMS.map(
+      sys => `
+      <button data-system-id="${sys.id}" class="text-left rounded-2xl bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/60 dark:hover:bg-indigo-950/40 border border-slate-200 hover:border-indigo-400 dark:border-slate-700/80 dark:hover:border-indigo-500 p-3.5 flex flex-col gap-1.5 transition group">
+        <div class="flex items-center justify-between w-full">
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${sys.name}</h4>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">${sys.lattices}</span>
+        </div>
+        <div class="text-xs font-mono text-slate-600 dark:text-slate-300">
+          ${sys.lengths} &nbsp;|&nbsp; ${sys.angles}
+        </div>
+        <div class="rounded-lg bg-white/80 dark:bg-slate-900/70 px-2.5 py-1.5 border border-slate-200/70 dark:border-slate-700/70 space-y-0.5 text-[11px]">
+          <div class="text-slate-700 dark:text-slate-200"><span class="font-semibold text-indigo-600 dark:text-indigo-400">Coord. No. (CN):</span> <span class="font-mono">${sys.cnSummary}</span></div>
+          <div class="text-slate-600 dark:text-slate-300"><span class="font-semibold text-emerald-600 dark:text-emerald-400">Lattice Points:</span> <span class="font-mono">${sys.coordsSummary}</span></div>
+        </div>
+        <div class="flex items-center justify-between w-full mt-0.5">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">
+            Examples: <span class="text-slate-700 dark:text-slate-200">${sys.examples}</span>
+          </span>
+          <span class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition">Inspect 3D →</span>
+        </div>
+      </button>`
+    ).join('');
+
+    bravaisGrid.querySelectorAll('button[data-system-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sysId = btn.dataset.systemId;
+        bravaisModal.classList.add('hidden');
+        bravaisModal.classList.remove('flex');
+        state.appMode = 'systems';
+        selectCrystalSystem(sysId);
+      });
+    });
+
+    document.getElementById('open-bravais-btn').addEventListener('click', () => {
+      bravaisModal.classList.remove('hidden');
+      bravaisModal.classList.add('flex');
+    });
+
+    document.getElementById('close-bravais-btn').addEventListener('click', () => {
+      bravaisModal.classList.add('hidden');
+      bravaisModal.classList.remove('flex');
+    });
+
+    bravaisModal.addEventListener('click', e => {
+      if (e.target === bravaisModal) {
+        bravaisModal.classList.add('hidden');
+        bravaisModal.classList.remove('flex');
+      }
+    });
+
+    /**
+     * ============================================================================
+     * RESIZE HANDLER & MAIN ANIMATION LOOP
+     * ============================================================================
+     */
+    function handleResize() {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (state.autoRotate && !isDragging) {
+        spherical.theta += 0.0045;
+        updateCameraPosition();
+      }
+
+      updateAxisLabels2D();
+      renderer.render(scene, camera);
+    }
+
+    // Initialize Application on Window Load
+    window.onload = function () {
+      updateUI();
+      buildCrystalScene();
+      handleResize();
+      animate();
+    };
+  </script>
+</body>
+</html>
