@@ -360,34 +360,46 @@
         </p>
       </section>
 
-      <!-- Section 2: Symmetry Elements Legend & Global Controls -->
-      <section class="space-y-2.5 pt-1 border-t border-slate-200/80 dark:border-slate-800">
-        <div class="flex items-center justify-between">
+      <!-- Section 2: Symmetry Elements Checklist & Animation Triggers -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
           <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Symmetry Elements</label>
           <div class="flex items-center gap-1.5">
-            <button id="btnShowAll" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 transition active:scale-95">Show All</button>
-            <button id="btnHideAll" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition active:scale-95">Hide All</button>
+            <button id="btnShowAll" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 transition active:scale-95">Show All</button>
+            <button id="btnHideAll" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-500/10 hover:bg-slate-500/20 text-slate-600 dark:text-slate-300 transition active:scale-95">Hide All</button>
           </div>
         </div>
 
-        <!-- Color Legend Bar -->
+        <!-- Color Legend / Show-by-Type Toggle Bar -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] bg-slate-100/70 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/60 dark:border-slate-700/50">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-            <span class="truncate text-slate-600 dark:text-slate-300">Axes (Cₙ)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm bg-sky-500 shrink-0"></span>
-            <span class="truncate text-slate-600 dark:text-slate-300">Planes (σ)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
-            <span class="truncate text-slate-600 dark:text-slate-300">Inversion (i)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <span class="truncate text-slate-600 dark:text-slate-300">Improper (Sₙ)</span>
-          </div>
+          <button type="button" data-toggle-type="axis" title="Toggle all Proper Rotation Axes (Cn)" class="type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-amber-500">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span class="truncate text-slate-700 dark:text-slate-200 font-medium">Axes (Cₙ)</span>
+            </span>
+            <span data-type-count="axis" class="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400">0</span>
+          </button>
+          <button type="button" data-toggle-type="plane" title="Toggle all Mirror Planes (σ)" class="type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-sky-500">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-sm bg-sky-500 shrink-0"></span>
+              <span class="truncate text-slate-700 dark:text-slate-200 font-medium">Planes (σ)</span>
+            </span>
+            <span data-type-count="plane" class="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400">0</span>
+          </button>
+          <button type="button" data-toggle-type="inversion" title="Toggle Inversion Center (i)" class="type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-rose-500">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+              <span class="truncate text-slate-700 dark:text-slate-200 font-medium">Inv (i)</span>
+            </span>
+            <span data-type-count="inversion" class="text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400">0</span>
+          </button>
+          <button type="button" data-toggle-type="improper" title="Toggle all Improper Axes (Sn)" class="type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-emerald-500">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate text-slate-700 dark:text-slate-200 font-medium">Impr (Sₙ)</span>
+            </span>
+            <span data-type-count="improper" class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">0</span>
+          </button>
         </div>
 
         <!-- Dynamic List of Individual Symmetry Elements -->
@@ -779,29 +791,54 @@
         { id: 'cn', type: 'axis', order: n, label: `C${n} (Principal Axis)`, dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true }
       ];
 
-      // Perpendicular C2 axes bisect the twist angle
+      // Add all n perpendicular C2 axes bisecting the twist angle
       const halfTwist = twistRad / 2;
-      elements.push({
-        id: 'c2_1', type: 'axis', order: 2, label: `C₂(1) (Perpendicular Axis)`,
-        dir: [Math.cos(halfTwist), 0, Math.sin(halfTwist)], color: 0xf97316, defaultOn: true
-      });
-      const secondC2Angle = halfTwist + Math.PI / n;
-      elements.push({
-        id: 'c2_2', type: 'axis', order: 2, label: `C₂(2) (Perpendicular Axis)`,
-        dir: [Math.cos(secondC2Angle), 0, Math.sin(secondC2Angle)], color: 0xfb923c, defaultOn: false
-      });
+      for (let k = 0; k < n; k++) {
+        const ang = halfTwist + (k * Math.PI) / n;
+        elements.push({
+          id: `c2_${k + 1}`,
+          type: 'axis',
+          order: 2,
+          label: `C₂(${k + 1}) (Perpendicular Axis)`,
+          dir: [Math.cos(ang), 0, Math.sin(ang)],
+          color: k % 2 === 0 ? 0xf97316 : 0xfb923c,
+          defaultOn: k === 0
+        });
+      }
 
       const isEclipsed = Math.abs(twistDeg) < 0.1;
       const isStaggered = Math.abs(twistDeg - 180 / n) < 0.5;
 
       if (isEclipsed) {
         elements.push({ id: 'sh', type: 'plane', label: 'σₕ (Equatorial Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 4.4, defaultOn: true });
-        elements.push({ id: 'sv1', type: 'plane', label: 'σᵥ(1) (Vertical Plane)', normal: [0, 0, 1], color: 0x8b5cf6, size: 4.2, defaultOn: false });
+        for (let k = 0; k < n; k++) {
+          const ang = (k * Math.PI) / n;
+          elements.push({
+            id: `sv_${k + 1}`,
+            type: 'plane',
+            label: `σᵥ(${k + 1}) (Vertical Plane)`,
+            normal: [-Math.sin(ang), 0, Math.cos(ang)],
+            color: k % 2 === 0 ? 0x8b5cf6 : 0x38bdf8,
+            size: 4.2,
+            defaultOn: false
+          });
+        }
         elements.push({ id: 'sn', type: 'improper', order: n, label: `S${n} (Improper Axis)`, dir: [0, 1, 0], color: 0x10b981, defaultOn: false });
       } else if (isStaggered) {
         const sOrder = 2 * n;
         elements.push({ id: 's2n', type: 'improper', order: sOrder, label: `S${sOrder} (Improper Axis)`, dir: [0, 1, 0], color: 0x10b981, defaultOn: true });
-        elements.push({ id: 'sd1', type: 'plane', label: 'σd(1) (Dihedral Plane)', normal: [0, 0, 1], color: 0x0ea5e9, size: 4.2, defaultOn: true });
+        for (let k = 0; k < n; k++) {
+          const ang = (k * Math.PI) / n;
+          elements.push({
+            id: `sd_${k + 1}`,
+            type: 'plane',
+            label: `σd(${k + 1}) (Dihedral Plane)`,
+            normal: [-Math.sin(ang), 0, Math.cos(ang)],
+            color: k % 2 === 0 ? 0x0ea5e9 : 0x8b5cf6,
+            size: 4.2,
+            defaultOn: k === 0
+          });
+        }
         if (n % 2 === 1) {
           elements.push({ id: 'inv', type: 'inversion', label: 'i (Center of Inversion)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true });
         }
@@ -870,15 +907,43 @@
           description: 'Highest discrete molecular symmetry (h = 120). Regular 12-vertex icosahedral boron cage featuring six 5-fold axes (C₅), ten 3-fold axes (C₃), fifteen 2-fold axes (C₂), an inversion center (i), and fifteen mirror planes.',
           atoms,
           bonds,
-          elements: [
-            { id: 'c5_1', type: 'axis', order: 5, label: 'C₅(1) (Vertex-to-Vertex)', dir: [0, 1, phi], color: 0xf59e0b, defaultOn: true },
-            { id: 'c5_2', type: 'axis', order: 5, label: 'C₅(2) (Vertex-to-Vertex)', dir: [1, phi, 0], color: 0xf59e0b, defaultOn: false },
-            { id: 'c3_1', type: 'axis', order: 3, label: 'C₃ (Triangular Face Center)', dir: [1, 1, 1], color: 0xf97316, defaultOn: true },
-            { id: 'c2_1', type: 'axis', order: 2, label: 'C₂ (Edge Midpoint)', dir: [0, 1, 0], color: 0xfb923c, defaultOn: false },
-            { id: 'inv', type: 'inversion', label: 'i (Center of Inversion)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
-            { id: 'sig_1', type: 'plane', label: 'σ (xy Mirror Plane)', normal: [0, 0, 1], color: 0x0ea5e9, size: 4.8, defaultOn: true },
-            { id: 's10_1', type: 'improper', order: 10, label: 'S₁₀ (Collinear with C₅)', dir: [0, 1, phi], color: 0x10b981, defaultOn: false }
-          ]
+          elements: (() => {
+            const els = [];
+            // All 6 C5 axes (6 pairs of opposite vertices)
+            const c5Dirs = [
+              [0, 1, phi], [0, -1, phi], [1, phi, 0], [-1, phi, 0], [phi, 0, 1], [-phi, 0, 1]
+            ];
+            c5Dirs.forEach((d, idx) => {
+              els.push({ id: `c5_${idx + 1}`, type: 'axis', order: 5, label: `C₅(${idx + 1}) (Vertex Axis)`, dir: d, color: 0xf59e0b, defaultOn: idx === 0 });
+            });
+            // All 10 C3 axes (10 pairs of opposite triangular faces)
+            const invPhi = 1 / phi;
+            const c3Dirs = [
+              [1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1],
+              [0, invPhi, phi], [0, -invPhi, phi],
+              [invPhi, phi, 0], [-invPhi, phi, 0],
+              [phi, 0, invPhi], [-phi, 0, invPhi]
+            ];
+            c3Dirs.forEach((d, idx) => {
+              els.push({ id: `c3_${idx + 1}`, type: 'axis', order: 3, label: `C₃(${idx + 1}) (Face Axis)`, dir: d, color: 0xf97316, defaultOn: idx === 0 });
+            });
+            // All 15 C2 axes (15 pairs of opposite edge midpoints)
+            const c2Dirs = [
+              [1, 0, 0], [0, 1, 0], [0, 0, 1],
+              [0.5, phi / 2, invPhi / 2], [-0.5, phi / 2, invPhi / 2], [0.5, -phi / 2, invPhi / 2], [0.5, phi / 2, -invPhi / 2],
+              [invPhi / 2, 0.5, phi / 2], [-invPhi / 2, 0.5, phi / 2], [invPhi / 2, -0.5, phi / 2], [invPhi / 2, 0.5, -phi / 2],
+              [phi / 2, invPhi / 2, 0.5], [-phi / 2, invPhi / 2, 0.5], [phi / 2, -invPhi / 2, 0.5], [phi / 2, invPhi / 2, -0.5]
+            ];
+            c2Dirs.forEach((d, idx) => {
+              els.push({ id: `c2_${idx + 1}`, type: 'axis', order: 2, label: `C₂(${idx + 1}) (Edge Axis)`, dir: d, color: 0xfb923c, defaultOn: false });
+              els.push({ id: `sig_${idx + 1}`, type: 'plane', label: `σ(${idx + 1}) (Mirror Plane)`, normal: d, color: idx % 2 === 0 ? 0x0ea5e9 : 0x8b5cf6, size: 4.8, defaultOn: idx === 2 });
+            });
+            els.push({ id: 'inv', type: 'inversion', label: 'i (Center of Inversion)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true });
+            c5Dirs.forEach((d, idx) => {
+              els.push({ id: `s10_${idx + 1}`, type: 'improper', order: 10, label: `S₁₀(${idx + 1}) (Improper Axis)`, dir: d, color: 0x10b981, defaultOn: false });
+            });
+            return els;
+          })()
         };
       }
 
@@ -939,11 +1004,35 @@
           description: 'Pure rotational icosahedral group (h = 60). Tangentially geared substituents at all 12 vertices eliminate all mirror planes and the inversion center while retaining all six C₅, ten C₃, and fifteen C₂ proper axes.',
           atoms,
           bonds,
-          elements: [
-            { id: 'c5_1', type: 'axis', order: 5, label: 'C₅(1) (Vertex Axis)', dir: [0, 1, phi], color: 0xf59e0b, defaultOn: true },
-            { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Face Axis)', dir: [1, 1, 1], color: 0xf97316, defaultOn: true },
-            { id: 'c2_1', type: 'axis', order: 2, label: 'C₂(1) (Edge Axis)', dir: [0, 1, 0], color: 0xfb923c, defaultOn: false }
-          ]
+          elements: (() => {
+            const els = [];
+            const invPhi = 1 / phi;
+            const c5Dirs = [
+              [0, 1, phi], [0, -1, phi], [1, phi, 0], [-1, phi, 0], [phi, 0, 1], [-phi, 0, 1]
+            ];
+            c5Dirs.forEach((d, idx) => {
+              els.push({ id: `c5_${idx + 1}`, type: 'axis', order: 5, label: `C₅(${idx + 1}) (Vertex Axis)`, dir: d, color: 0xf59e0b, defaultOn: idx === 0 });
+            });
+            const c3Dirs = [
+              [1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1],
+              [0, invPhi, phi], [0, -invPhi, phi],
+              [invPhi, phi, 0], [-invPhi, phi, 0],
+              [phi, 0, invPhi], [-phi, 0, invPhi]
+            ];
+            c3Dirs.forEach((d, idx) => {
+              els.push({ id: `c3_${idx + 1}`, type: 'axis', order: 3, label: `C₃(${idx + 1}) (Face Axis)`, dir: d, color: 0xf97316, defaultOn: idx === 0 });
+            });
+            const c2Dirs = [
+              [1, 0, 0], [0, 1, 0], [0, 0, 1],
+              [0.5, phi / 2, invPhi / 2], [-0.5, phi / 2, invPhi / 2], [0.5, -phi / 2, invPhi / 2], [0.5, phi / 2, -invPhi / 2],
+              [invPhi / 2, 0.5, phi / 2], [-invPhi / 2, 0.5, phi / 2], [invPhi / 2, -0.5, phi / 2], [invPhi / 2, 0.5, -phi / 2],
+              [phi / 2, invPhi / 2, 0.5], [-phi / 2, invPhi / 2, 0.5], [phi / 2, -invPhi / 2, 0.5], [phi / 2, invPhi / 2, -0.5]
+            ];
+            c2Dirs.forEach((d, idx) => {
+              els.push({ id: `c2_${idx + 1}`, type: 'axis', order: 2, label: `C₂(${idx + 1}) (Edge Axis)`, dir: d, color: 0xfb923c, defaultOn: false });
+            });
+            return els;
+          })()
         };
       }
 
@@ -994,8 +1083,17 @@
           elements: [
             { id: 'c4_y', type: 'axis', order: 4, label: 'C₄(y) (Principal Axis)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
             { id: 'c4_x', type: 'axis', order: 4, label: 'C₄(x) (Axis)', dir: [1, 0, 0], color: 0xf59e0b, defaultOn: false },
+            { id: 'c4_z', type: 'axis', order: 4, label: 'C₄(z) (Axis)', dir: [0, 0, 1], color: 0xf59e0b, defaultOn: false },
             { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Octant Diagonal)', dir: [1, 1, 1], color: 0xf97316, defaultOn: true },
-            { id: 'c2_1', type: 'axis', order: 2, label: 'C₂′(1) (Edge Bisector)', dir: [1, 1, 0], color: 0xfb923c, defaultOn: false }
+            { id: 'c3_2', type: 'axis', order: 3, label: 'C₃(2) (Octant Diagonal)', dir: [-1, 1, 1], color: 0xf97316, defaultOn: false },
+            { id: 'c3_3', type: 'axis', order: 3, label: 'C₃(3) (Octant Diagonal)', dir: [1, -1, 1], color: 0xf97316, defaultOn: false },
+            { id: 'c3_4', type: 'axis', order: 3, label: 'C₃(4) (Octant Diagonal)', dir: [1, 1, -1], color: 0xf97316, defaultOn: false },
+            { id: 'c2_1', type: 'axis', order: 2, label: 'C₂′(1) (xy Edge Bisector)', dir: [1, 1, 0], color: 0xfb923c, defaultOn: false },
+            { id: 'c2_2', type: 'axis', order: 2, label: 'C₂′(2) (xy Edge Bisector)', dir: [1, -1, 0], color: 0xfb923c, defaultOn: false },
+            { id: 'c2_3', type: 'axis', order: 2, label: 'C₂′(3) (yz Edge Bisector)', dir: [0, 1, 1], color: 0xfb923c, defaultOn: false },
+            { id: 'c2_4', type: 'axis', order: 2, label: 'C₂′(4) (yz Edge Bisector)', dir: [0, 1, -1], color: 0xfb923c, defaultOn: false },
+            { id: 'c2_5', type: 'axis', order: 2, label: 'C₂′(5) (xz Edge Bisector)', dir: [1, 0, 1], color: 0xfb923c, defaultOn: false },
+            { id: 'c2_6', type: 'axis', order: 2, label: 'C₂′(6) (xz Edge Bisector)', dir: [1, 0, -1], color: 0xfb923c, defaultOn: false }
           ]
         };
       }
@@ -1043,8 +1141,11 @@
           elements: [
             { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Along C–C₁)', dir: [1, 1, 1], color: 0xf59e0b, defaultOn: true },
             { id: 'c3_2', type: 'axis', order: 3, label: 'C₃(2) (Along C–C₂)', dir: [-1, -1, 1], color: 0xf59e0b, defaultOn: false },
+            { id: 'c3_3', type: 'axis', order: 3, label: 'C₃(3) (Along C–C₃)', dir: [-1, 1, -1], color: 0xf59e0b, defaultOn: false },
+            { id: 'c3_4', type: 'axis', order: 3, label: 'C₃(4) (Along C–C₄)', dir: [1, -1, -1], color: 0xf59e0b, defaultOn: false },
             { id: 'c2_y', type: 'axis', order: 2, label: 'C₂(y) (Bisecting C–C)', dir: [0, 1, 0], color: 0xf97316, defaultOn: true },
-            { id: 'c2_x', type: 'axis', order: 2, label: 'C₂(x) (Bisecting C–C)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false }
+            { id: 'c2_x', type: 'axis', order: 2, label: 'C₂(x) (Bisecting C–C)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
+            { id: 'c2_z', type: 'axis', order: 2, label: 'C₂(z) (Bisecting C–C)', dir: [0, 0, 1], color: 0xf97316, defaultOn: false }
           ]
         };
       }
@@ -1087,12 +1188,21 @@
           atoms,
           bonds,
           elements: [
-            { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Cyclic x→y→z)', dir: [1, 1, 1], color: 0xf59e0b, defaultOn: true },
+            { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Octant Diagonal)', dir: [1, 1, 1], color: 0xf59e0b, defaultOn: true },
+            { id: 'c3_2', type: 'axis', order: 3, label: 'C₃(2) (Octant Diagonal)', dir: [-1, 1, 1], color: 0xf59e0b, defaultOn: false },
+            { id: 'c3_3', type: 'axis', order: 3, label: 'C₃(3) (Octant Diagonal)', dir: [1, -1, 1], color: 0xf59e0b, defaultOn: false },
+            { id: 'c3_4', type: 'axis', order: 3, label: 'C₃(4) (Octant Diagonal)', dir: [1, 1, -1], color: 0xf59e0b, defaultOn: false },
             { id: 'c2_y', type: 'axis', order: 2, label: 'C₂(y) (Coordinate Axis)', dir: [0, 1, 0], color: 0xf97316, defaultOn: true },
+            { id: 'c2_x', type: 'axis', order: 2, label: 'C₂(x) (Coordinate Axis)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
+            { id: 'c2_z', type: 'axis', order: 2, label: 'C₂(z) (Coordinate Axis)', dir: [0, 0, 1], color: 0xf97316, defaultOn: false },
             { id: 'inv', type: 'inversion', label: 'i (Center of Inversion at Co)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
             { id: 'sh_xz', type: 'plane', label: 'σₕ(xz) (Coordinate Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 4.5, defaultOn: true },
             { id: 'sh_xy', type: 'plane', label: 'σₕ(xy) (Coordinate Plane)', normal: [0, 0, 1], color: 0x8b5cf6, size: 4.5, defaultOn: false },
-            { id: 's6_1', type: 'improper', order: 6, label: 'S₆(1) (Collinear with C₃)', dir: [1, 1, 1], color: 0x10b981, defaultOn: false }
+            { id: 'sh_yz', type: 'plane', label: 'σₕ(yz) (Coordinate Plane)', normal: [1, 0, 0], color: 0x14b8a6, size: 4.5, defaultOn: false },
+            { id: 's6_1', type: 'improper', order: 6, label: 'S₆(1) (Collinear with C₃)', dir: [1, 1, 1], color: 0x10b981, defaultOn: false },
+            { id: 's6_2', type: 'improper', order: 6, label: 'S₆(2) (Collinear with C₃)', dir: [-1, 1, 1], color: 0x10b981, defaultOn: false },
+            { id: 's6_3', type: 'improper', order: 6, label: 'S₆(3) (Collinear with C₃)', dir: [1, -1, 1], color: 0x10b981, defaultOn: false },
+            { id: 's6_4', type: 'improper', order: 6, label: 'S₆(4) (Collinear with C₃)', dir: [1, 1, -1], color: 0x10b981, defaultOn: false }
           ]
         };
       }
@@ -1365,7 +1475,43 @@
         elements: [
           { id: 'c5', type: 'axis', order: 5, label: 'C₅ (Apical Principal Axis)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
           { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Vertical Mirror Plane)', normal: [0, 0, 1], color: 0x0ea5e9, size: 4.2, defaultOn: true },
-          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Vertical Mirror Plane)', normal: [Math.sin(2 * Math.PI / 5), 0, -Math.cos(2 * Math.PI / 5)], color: 0x8b5cf6, size: 4.2, defaultOn: false }
+          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Vertical Mirror Plane)', normal: [-Math.sin(Math.PI / 5), 0, Math.cos(Math.PI / 5)], color: 0x38bdf8, size: 4.2, defaultOn: false },
+          { id: 'sv3', type: 'plane', label: 'σᵥ(3) (Vertical Mirror Plane)', normal: [-Math.sin((2 * Math.PI) / 5), 0, Math.cos((2 * Math.PI) / 5)], color: 0x8b5cf6, size: 4.2, defaultOn: false },
+          { id: 'sv4', type: 'plane', label: 'σᵥ(4) (Vertical Mirror Plane)', normal: [-Math.sin((3 * Math.PI) / 5), 0, Math.cos((3 * Math.PI) / 5)], color: 0x6366f1, size: 4.2, defaultOn: false },
+          { id: 'sv5', type: 'plane', label: 'σᵥ(5) (Vertical Mirror Plane)', normal: [-Math.sin((4 * Math.PI) / 5), 0, Math.cos((4 * Math.PI) / 5)], color: 0x14b8a6, size: 4.2, defaultOn: false }
+        ]
+      },
+      {
+        id: 'c6v_capped_benzene',
+        name: 'η⁶-Benzene-Iodide Capped Complex (C₆H₆I⁻)',
+        pointGroup: 'C6v',
+        displayGroup: 'C₆ᵥ',
+        order: 12,
+        geometry: 'Hexagonal Pyramidal',
+        operationsSummary: 'E, 2C₆, 2C₃, C₂, 3σᵥ, 3σd',
+        description: 'Hexagonal pyramidal half-sandwich complex where a single axial ligand sits above a planar benzene ring. Possesses a C₆ principal axis, three σᵥ planes through opposite C–H bonds, and three σd planes bisecting C–C bonds.',
+        atoms: (() => {
+          const a = [{ el: 'I', pos: [0, 1.35, 0] }];
+          for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 3;
+            a.push({ el: 'C', pos: [1.35 * Math.cos(ang), -0.45, 1.35 * Math.sin(ang)] });
+            a.push({ el: 'H', pos: [2.15 * Math.cos(ang), -0.45, 2.15 * Math.sin(ang)] });
+          }
+          return a;
+        })(),
+        bonds: [
+          [0, 1], [0, 3], [0, 5], [0, 7], [0, 9], [0, 11],
+          [1, 3], [3, 5], [5, 7], [7, 9], [9, 11], [11, 1],
+          [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]
+        ],
+        elements: [
+          { id: 'c6', type: 'axis', order: 6, label: 'C₆ (Principal Axis)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
+          { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Through C–H₁/₄)', normal: [0, 0, 1], color: 0x0ea5e9, size: 4.4, defaultOn: true },
+          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Through C–H₂/₅)', normal: [-0.866, 0, 0.5], color: 0x38bdf8, size: 4.4, defaultOn: false },
+          { id: 'sv3', type: 'plane', label: 'σᵥ(3) (Through C–H₃/₆)', normal: [-0.866, 0, -0.5], color: 0x0284c7, size: 4.4, defaultOn: false },
+          { id: 'sd1', type: 'plane', label: 'σd(1) (Bisecting C–C)', normal: [-0.5, 0, 0.866], color: 0x8b5cf6, size: 4.4, defaultOn: true },
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Bisecting C–C)', normal: [-1, 0, 0], color: 0xa855f7, size: 4.4, defaultOn: false },
+          { id: 'sd3', type: 'plane', label: 'σd(3) (Bisecting C–C)', normal: [-0.5, 0, -0.866], color: 0x14b8a6, size: 4.4, defaultOn: false }
         ]
       },
       {
@@ -1545,7 +1691,8 @@
         elements: [
           { id: 'c3', type: 'axis', order: 3, label: 'C₃ (Along C–C Bond)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
           { id: 'c2_1', type: 'axis', order: 2, label: 'C₂(1) (Perpendicular Axis)', dir: [Math.cos(Math.PI / 12), 0, Math.sin(Math.PI / 12)], color: 0xf97316, defaultOn: true },
-          { id: 'c2_2', type: 'axis', order: 2, label: 'C₂(2) (Perpendicular Axis)', dir: [Math.cos(Math.PI / 12 + Math.PI / 3), 0, Math.sin(Math.PI / 12 + Math.PI / 3)], color: 0xfb923c, defaultOn: false }
+          { id: 'c2_2', type: 'axis', order: 2, label: 'C₂(2) (Perpendicular Axis)', dir: [Math.cos(Math.PI / 12 + Math.PI / 3), 0, Math.sin(Math.PI / 12 + Math.PI / 3)], color: 0xfb923c, defaultOn: false },
+          { id: 'c2_3', type: 'axis', order: 2, label: 'C₂(3) (Perpendicular Axis)', dir: [Math.cos(Math.PI / 12 + (2 * Math.PI) / 3), 0, Math.sin(Math.PI / 12 + (2 * Math.PI) / 3)], color: 0xf97316, defaultOn: false }
         ]
       },
       buildSandwich(
@@ -1623,7 +1770,10 @@
           { id: 'sh', type: 'plane', label: 'σₕ (Horizontal Molecular Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 3.8, defaultOn: true },
           { id: 'c2_1', type: 'axis', order: 2, label: 'C₂(1) (Along B–F₁)', dir: [1, 0, 0], color: 0xf97316, defaultOn: true },
           { id: 'c2_2', type: 'axis', order: 2, label: 'C₂(2) (Along B–F₂)', dir: [-0.5, 0, 0.866], color: 0xf97316, defaultOn: false },
-          { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Vertical Plane)', normal: [0, 0, 1], color: 0x8b5cf6, size: 3.4, defaultOn: false }
+          { id: 'c2_3', type: 'axis', order: 2, label: 'C₂(3) (Along B–F₃)', dir: [-0.5, 0, -0.866], color: 0xf97316, defaultOn: false },
+          { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Contains B–F₁)', normal: [0, 0, 1], color: 0x8b5cf6, size: 3.4, defaultOn: false },
+          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Contains B–F₂)', normal: [-0.866, 0, -0.5], color: 0x38bdf8, size: 3.4, defaultOn: false },
+          { id: 'sv3', type: 'plane', label: 'σᵥ(3) (Contains B–F₃)', normal: [0.866, 0, -0.5], color: 0x14b8a6, size: 3.4, defaultOn: false }
         ]
       },
       {
@@ -1648,8 +1798,13 @@
           { id: 'inv', type: 'inversion', label: 'i (Center of Inversion at Xe)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
           { id: 'sh', type: 'plane', label: 'σₕ (Molecular Square Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 4.0, defaultOn: true },
           { id: 'c2p1', type: 'axis', order: 2, label: 'C₂′(1) (Along F–Xe–F, x)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
-          { id: 'sv1', type: 'plane', label: 'σᵥ (Contains F–Xe–F)', normal: [0, 0, 1], color: 0x8b5cf6, size: 3.6, defaultOn: true },
-          { id: 'sd1', type: 'plane', label: 'σd (Dihedral Bisector)', normal: [0.707, 0, -0.707], color: 0x14b8a6, size: 3.6, defaultOn: false },
+          { id: 'c2p2', type: 'axis', order: 2, label: 'C₂′(2) (Along F–Xe–F, z)', dir: [0, 0, 1], color: 0xf97316, defaultOn: false },
+          { id: 'c2pp1', type: 'axis', order: 2, label: 'C₂″(1) (Diagonal Bisector)', dir: [0.707, 0, 0.707], color: 0xfb923c, defaultOn: false },
+          { id: 'c2pp2', type: 'axis', order: 2, label: 'C₂″(2) (Diagonal Bisector)', dir: [0.707, 0, -0.707], color: 0xfb923c, defaultOn: false },
+          { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Contains F–Xe–F, xy)', normal: [0, 0, 1], color: 0x8b5cf6, size: 3.6, defaultOn: true },
+          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Contains F–Xe–F, yz)', normal: [1, 0, 0], color: 0x38bdf8, size: 3.6, defaultOn: false },
+          { id: 'sd1', type: 'plane', label: 'σd(1) (Dihedral Bisector)', normal: [0.707, 0, -0.707], color: 0x14b8a6, size: 3.6, defaultOn: false },
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Dihedral Bisector)', normal: [0.707, 0, 0.707], color: 0xa855f7, size: 3.6, defaultOn: false },
           { id: 's4', type: 'improper', order: 4, label: 'S₄ (Improper Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: false }
         ]
       },
@@ -1686,9 +1841,18 @@
           { id: 'c6', type: 'axis', order: 6, label: 'C₆ (Principal Axis)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
           { id: 'inv', type: 'inversion', label: 'i (Ring Center of Inversion)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
           { id: 'sh', type: 'plane', label: 'σₕ (Molecular Ring Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 4.5, defaultOn: true },
-          { id: 'c2p', type: 'axis', order: 2, label: 'C₂′ (Through Opposite C–H)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
-          { id: 'sv', type: 'plane', label: 'σᵥ (Through Opposite C–H)', normal: [0, 0, 1], color: 0x8b5cf6, size: 4.2, defaultOn: false },
-          { id: 'sd', type: 'plane', label: 'σd (Bisecting C–C Bonds)', normal: [0.5, 0, -0.866], color: 0x14b8a6, size: 4.2, defaultOn: false },
+          { id: 'c2p1', type: 'axis', order: 2, label: 'C₂′(1) (Through C–H₁/₄)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
+          { id: 'c2p2', type: 'axis', order: 2, label: 'C₂′(2) (Through C–H₂/₅)', dir: [0.5, 0, 0.866], color: 0xf97316, defaultOn: false },
+          { id: 'c2p3', type: 'axis', order: 2, label: 'C₂′(3) (Through C–H₃/₆)', dir: [-0.5, 0, 0.866], color: 0xf97316, defaultOn: false },
+          { id: 'c2pp1', type: 'axis', order: 2, label: 'C₂″(1) (Bisecting C–C)', dir: [0.866, 0, 0.5], color: 0xfb923c, defaultOn: false },
+          { id: 'c2pp2', type: 'axis', order: 2, label: 'C₂″(2) (Bisecting C–C)', dir: [0, 0, 1], color: 0xfb923c, defaultOn: false },
+          { id: 'c2pp3', type: 'axis', order: 2, label: 'C₂″(3) (Bisecting C–C)', dir: [-0.866, 0, 0.5], color: 0xfb923c, defaultOn: false },
+          { id: 'sv1', type: 'plane', label: 'σᵥ(1) (Through C–H₁/₄)', normal: [0, 0, 1], color: 0x8b5cf6, size: 4.2, defaultOn: false },
+          { id: 'sv2', type: 'plane', label: 'σᵥ(2) (Through C–H₂/₅)', normal: [-0.866, 0, 0.5], color: 0x38bdf8, size: 4.2, defaultOn: false },
+          { id: 'sv3', type: 'plane', label: 'σᵥ(3) (Through C–H₃/₆)', normal: [-0.866, 0, -0.5], color: 0x0284c7, size: 4.2, defaultOn: false },
+          { id: 'sd1', type: 'plane', label: 'σd(1) (Bisecting C–C)', normal: [-0.5, 0, 0.866], color: 0x14b8a6, size: 4.2, defaultOn: false },
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Bisecting C–C)', normal: [-1, 0, 0], color: 0xa855f7, size: 4.2, defaultOn: false },
+          { id: 'sd3', type: 'plane', label: 'σd(3) (Bisecting C–C)', normal: [-0.5, 0, -0.866], color: 0x6366f1, size: 4.2, defaultOn: false },
           { id: 's6', type: 'improper', order: 6, label: 'S₆ (Improper Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: false }
         ]
       },
@@ -1742,8 +1906,75 @@
           { id: 's4', type: 'improper', order: 4, label: 'S₄ (Along C=C=C Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: true },
           { id: 'c2_y', type: 'axis', order: 2, label: 'C₂(y) (Collinear with S₄)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: false },
           { id: 'c2p1', type: 'axis', order: 2, label: 'C₂′(1) (45° Bisector)', dir: [0.707, 0, 0.707], color: 0xf97316, defaultOn: true },
+          { id: 'c2p2', type: 'axis', order: 2, label: 'C₂′(2) (45° Bisector)', dir: [0.707, 0, -0.707], color: 0xfb923c, defaultOn: false },
           { id: 'sd1', type: 'plane', label: 'σd(1) (Top CH₂ Plane)', normal: [0, 0, 1], color: 0x0ea5e9, size: 3.8, defaultOn: true },
           { id: 'sd2', type: 'plane', label: 'σd(2) (Bottom CH₂ Plane)', normal: [1, 0, 0], color: 0x8b5cf6, size: 3.8, defaultOn: false }
+        ]
+      },
+      {
+        id: 'd3d_ethane',
+        name: 'Staggered Ethane (C₂H₆)',
+        pointGroup: 'D3d',
+        displayGroup: 'D₃<sub>d</sub>',
+        order: 12,
+        geometry: 'Staggered Trigonal Antiprism',
+        operationsSummary: 'E, 2C₃, 3C₂, i, 2S₆, 3σd',
+        description: 'Lowest-energy staggered conformer of ethane (60° dihedral angle). Features a C₃ axis and collinear S₆ improper axis along the C–C bond, three perpendicular C₂ axes, three dihedral mirror planes σd, and a center of inversion (i).',
+        atoms: (() => {
+          const a = [{ el: 'C', pos: [0, 0.74, 0] }, { el: 'C', pos: [0, -0.74, 0] }];
+          for (let k = 0; k < 3; k++) {
+            const ang1 = (k * 2 * Math.PI) / 3;
+            a.push({ el: 'H', pos: [1.02 * Math.cos(ang1), 1.18, 1.02 * Math.sin(ang1)] });
+          }
+          for (let k = 0; k < 3; k++) {
+            const ang2 = (k * 2 * Math.PI) / 3 + Math.PI / 3;
+            a.push({ el: 'H', pos: [1.02 * Math.cos(ang2), -1.18, 1.02 * Math.sin(ang2)] });
+          }
+          return a;
+        })(),
+        bonds: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7]],
+        elements: [
+          { id: 'c3', type: 'axis', order: 3, label: 'C₃ (Along C–C Bond)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
+          { id: 's6', type: 'improper', order: 6, label: 'S₆ (Improper Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: false },
+          { id: 'inv', type: 'inversion', label: 'i (Midpoint of C–C Bond)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
+          { id: 'c2_1', type: 'axis', order: 2, label: 'C₂(1) (Perpendicular Axis)', dir: [0, 0, 1], color: 0xf97316, defaultOn: false },
+          { id: 'c2_2', type: 'axis', order: 2, label: 'C₂(2) (Perpendicular Axis)', dir: [0.866, 0, 0.5], color: 0xfb923c, defaultOn: false },
+          { id: 'c2_3', type: 'axis', order: 2, label: 'C₂(3) (Perpendicular Axis)', dir: [-0.866, 0, 0.5], color: 0xf97316, defaultOn: false },
+          { id: 'sd1', type: 'plane', label: 'σd(1) (Dihedral Plane)', normal: [0, 0, 1], color: 0x0ea5e9, size: 3.6, defaultOn: true },
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Dihedral Plane)', normal: [-0.866, 0, -0.5], color: 0x8b5cf6, size: 3.6, defaultOn: false },
+          { id: 'sd3', type: 'plane', label: 'σd(3) (Dihedral Plane)', normal: [0.866, 0, -0.5], color: 0x14b8a6, size: 3.6, defaultOn: false }
+        ]
+      },
+      {
+        id: 'd4d_s8',
+        name: 'Cyclooctasulfur Crown (S₈)',
+        pointGroup: 'D4d',
+        displayGroup: 'D₄<sub>d</sub>',
+        order: 16,
+        geometry: 'Puckered Crown (Square Antiprism)',
+        operationsSummary: 'E, 2S₈, 2C₄, 2S₈³, C₂, 4C₂′, 4σd',
+        description: 'Puckered 8-membered sulfur crown ring (D₄d, h = 16). Alternating upper and lower sulfur vertices form a square antiprism with an S₈ improper axis, collinear C₄ axis, four perpendicular C₂′ axes, and four dihedral mirror planes (no inversion center).',
+        atoms: (() => {
+          const a = [];
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * Math.PI) / 4;
+            const y = k % 2 === 0 ? 0.42 : -0.42;
+            a.push({ el: 'S', pos: [1.65 * Math.cos(ang), y, 1.65 * Math.sin(ang)] });
+          }
+          return a;
+        })(),
+        bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0]],
+        elements: [
+          { id: 's8', type: 'improper', order: 8, label: 'S₈ (Principal Improper Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: true },
+          { id: 'c4', type: 'axis', order: 4, label: 'C₄ (Collinear Proper Axis)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
+          { id: 'c2p1', type: 'axis', order: 2, label: 'C₂′(1) (S–S Bond Bisector)', dir: [Math.cos(Math.PI / 8), 0, Math.sin(Math.PI / 8)], color: 0xf97316, defaultOn: false },
+          { id: 'c2p2', type: 'axis', order: 2, label: 'C₂′(2) (S–S Bond Bisector)', dir: [Math.cos((3 * Math.PI) / 8), 0, Math.sin((3 * Math.PI) / 8)], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p3', type: 'axis', order: 2, label: 'C₂′(3) (S–S Bond Bisector)', dir: [Math.cos((5 * Math.PI) / 8), 0, Math.sin((5 * Math.PI) / 8)], color: 0xf97316, defaultOn: false },
+          { id: 'c2p4', type: 'axis', order: 2, label: 'C₂′(4) (S–S Bond Bisector)', dir: [Math.cos((7 * Math.PI) / 8), 0, Math.sin((7 * Math.PI) / 8)], color: 0xfb923c, defaultOn: false },
+          { id: 'sd1', type: 'plane', label: 'σd(1) (Through S₀/S₄)', normal: [0, 0, 1], color: 0x0ea5e9, size: 4.3, defaultOn: true },
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Through S₁/S₅)', normal: [-0.707, 0, 0.707], color: 0x8b5cf6, size: 4.3, defaultOn: false },
+          { id: 'sd3', type: 'plane', label: 'σd(3) (Through S₂/S₆)', normal: [1, 0, 0], color: 0x38bdf8, size: 4.3, defaultOn: false },
+          { id: 'sd4', type: 'plane', label: 'σd(4) (Through S₃/S₇)', normal: [0.707, 0, 0.707], color: 0x14b8a6, size: 4.3, defaultOn: false }
         ]
       },
       {
@@ -1943,9 +2174,74 @@
         elements: [
           { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Along C–H₁)', dir: [1, 1, 1], color: 0xf59e0b, defaultOn: true },
           { id: 'c3_2', type: 'axis', order: 3, label: 'C₃(2) (Along C–H₂)', dir: [-1, -1, 1], color: 0xf59e0b, defaultOn: false },
-          { id: 's4_y', type: 'improper', order: 4, label: 'S₄ / C₂ (y-axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: true },
+          { id: 'c3_3', type: 'axis', order: 3, label: 'C₃(3) (Along C–H₃)', dir: [-1, 1, -1], color: 0xf59e0b, defaultOn: false },
+          { id: 'c3_4', type: 'axis', order: 3, label: 'C₃(4) (Along C–H₄)', dir: [1, -1, -1], color: 0xf59e0b, defaultOn: false },
+          { id: 'c2_x', type: 'axis', order: 2, label: 'C₂(x) (Bisecting H–C–H)', dir: [1, 0, 0], color: 0xf97316, defaultOn: false },
+          { id: 'c2_y', type: 'axis', order: 2, label: 'C₂(y) (Bisecting H–C–H)', dir: [0, 1, 0], color: 0xf97316, defaultOn: false },
+          { id: 'c2_z', type: 'axis', order: 2, label: 'C₂(z) (Bisecting H–C–H)', dir: [0, 0, 1], color: 0xf97316, defaultOn: false },
+          { id: 's4_x', type: 'improper', order: 4, label: 'S₄(x) (Improper Axis)', dir: [1, 0, 0], color: 0x10b981, defaultOn: false },
+          { id: 's4_y', type: 'improper', order: 4, label: 'S₄(y) (Improper Axis)', dir: [0, 1, 0], color: 0x10b981, defaultOn: true },
+          { id: 's4_z', type: 'improper', order: 4, label: 'S₄(z) (Improper Axis)', dir: [0, 0, 1], color: 0x10b981, defaultOn: false },
           { id: 'sd1', type: 'plane', label: 'σd(1) (Contains H₁–C–H₂)', normal: [1, -1, 0], color: 0x0ea5e9, size: 3.5, defaultOn: true },
-          { id: 'sd2', type: 'plane', label: 'σd(2) (Contains H₃–C–H₄)', normal: [1, 1, 0], color: 0x8b5cf6, size: 3.5, defaultOn: false }
+          { id: 'sd2', type: 'plane', label: 'σd(2) (Contains H₃–C–H₄)', normal: [1, 1, 0], color: 0x8b5cf6, size: 3.5, defaultOn: false },
+          { id: 'sd3', type: 'plane', label: 'σd(3) (Contains H₁–C–H₃)', normal: [1, 0, -1], color: 0x38bdf8, size: 3.5, defaultOn: false },
+          { id: 'sd4', type: 'plane', label: 'σd(4) (Contains H₂–C–H₄)', normal: [1, 0, 1], color: 0x14b8a6, size: 3.5, defaultOn: false },
+          { id: 'sd5', type: 'plane', label: 'σd(5) (Contains H₁–C–H₄)', normal: [0, 1, -1], color: 0x6366f1, size: 3.5, defaultOn: false },
+          { id: 'sd6', type: 'plane', label: 'σd(6) (Contains H₂–C–H₃)', normal: [0, 1, 1], color: 0xa855f7, size: 3.5, defaultOn: false }
+        ]
+      },
+      buildPlatonicPolyhedron('Th'),
+      buildPlatonicPolyhedron('O'),
+      {
+        id: 'sf6',
+        name: 'Sulfur Hexafluoride (SF₆)',
+        pointGroup: 'Oh',
+        displayGroup: 'Oₕ',
+        order: 48,
+        geometry: 'Octahedral (90°)',
+        operationsSummary: 'E, 8C₃, 6C₂, 6C₄, 3C₂(=C₄²), i, 6S₄, 8S₆, 3σₕ, 6σd',
+        description: 'Highly symmetric regular octahedron with 48 symmetry operations. Possesses three mutually perpendicular C₄ axes along F–S–F bonds, four C₃ axes piercing opposite triangular faces, a center of inversion (i), and nine mirror planes (3σₕ + 6σd).',
+        atoms: [
+          { el: 'S', pos: [0, 0, 0] },
+          { el: 'F', pos: [0, 1.55, 0] },
+          { el: 'F', pos: [0, -1.55, 0] },
+          { el: 'F', pos: [1.55, 0, 0] },
+          { el: 'F', pos: [-1.55, 0, 0] },
+          { el: 'F', pos: [0, 0, 1.55] },
+          { el: 'F', pos: [0, 0, -1.55] }
+        ],
+        bonds: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]],
+        elements: [
+          { id: 'c4_y', type: 'axis', order: 4, label: 'C₄(y) (Vertical F–S–F)', dir: [0, 1, 0], color: 0xf59e0b, defaultOn: true },
+          { id: 'c4_x', type: 'axis', order: 4, label: 'C₄(x) (Horizontal F–S–F)', dir: [1, 0, 0], color: 0xf59e0b, defaultOn: false },
+          { id: 'c4_z', type: 'axis', order: 4, label: 'C₄(z) (Horizontal F–S–F)', dir: [0, 0, 1], color: 0xf59e0b, defaultOn: false },
+          { id: 'c3_1', type: 'axis', order: 3, label: 'C₃(1) (Octahedral Face)', dir: [1, 1, 1], color: 0xf97316, defaultOn: true },
+          { id: 'c3_2', type: 'axis', order: 3, label: 'C₃(2) (Octahedral Face)', dir: [-1, 1, 1], color: 0xf97316, defaultOn: false },
+          { id: 'c3_3', type: 'axis', order: 3, label: 'C₃(3) (Octahedral Face)', dir: [1, -1, 1], color: 0xf97316, defaultOn: false },
+          { id: 'c3_4', type: 'axis', order: 3, label: 'C₃(4) (Octahedral Face)', dir: [1, 1, -1], color: 0xf97316, defaultOn: false },
+          { id: 'c2p_1', type: 'axis', order: 2, label: 'C₂′(1) (xy Edge Bisector)', dir: [1, 1, 0], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p_2', type: 'axis', order: 2, label: 'C₂′(2) (xy Edge Bisector)', dir: [1, -1, 0], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p_3', type: 'axis', order: 2, label: 'C₂′(3) (yz Edge Bisector)', dir: [0, 1, 1], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p_4', type: 'axis', order: 2, label: 'C₂′(4) (yz Edge Bisector)', dir: [0, 1, -1], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p_5', type: 'axis', order: 2, label: 'C₂′(5) (xz Edge Bisector)', dir: [1, 0, 1], color: 0xfb923c, defaultOn: false },
+          { id: 'c2p_6', type: 'axis', order: 2, label: 'C₂′(6) (xz Edge Bisector)', dir: [1, 0, -1], color: 0xfb923c, defaultOn: false },
+          { id: 'inv', type: 'inversion', label: 'i (Center of Inversion at S)', pos: [0, 0, 0], color: 0xf43f5e, defaultOn: true },
+          { id: 'sh_y', type: 'plane', label: 'σₕ(xz) (Equatorial Plane)', normal: [0, 1, 0], color: 0x0ea5e9, size: 4.1, defaultOn: true },
+          { id: 'sh_x', type: 'plane', label: 'σₕ(yz) (Coordinate Plane)', normal: [1, 0, 0], color: 0x38bdf8, size: 4.1, defaultOn: false },
+          { id: 'sh_z', type: 'plane', label: 'σₕ(xy) (Coordinate Plane)', normal: [0, 0, 1], color: 0x0284c7, size: 4.1, defaultOn: false },
+          { id: 'sd_1', type: 'plane', label: 'σd(1) (Dihedral Plane)', normal: [1, 0, -1], color: 0x8b5cf6, size: 3.9, defaultOn: false },
+          { id: 'sd_2', type: 'plane', label: 'σd(2) (Dihedral Plane)', normal: [1, 0, 1], color: 0xa855f7, size: 3.9, defaultOn: false },
+          { id: 'sd_3', type: 'plane', label: 'σd(3) (Dihedral Plane)', normal: [1, -1, 0], color: 0x14b8a6, size: 3.9, defaultOn: false },
+          { id: 'sd_4', type: 'plane', label: 'σd(4) (Dihedral Plane)', normal: [1, 1, 0], color: 0x6366f1, size: 3.9, defaultOn: false },
+          { id: 'sd_5', type: 'plane', label: 'σd(5) (Dihedral Plane)', normal: [0, 1, -1], color: 0xec4899, size: 3.9, defaultOn: false },
+          { id: 'sd_6', type: 'plane', label: 'σd(6) (Dihedral Plane)', normal: [0, 1, 1], color: 0x06b6d4, size: 3.9, defaultOn: false },
+          { id: 's4_x', type: 'improper', order: 4, label: 'S₄(x) (Collinear with C₄)', dir: [1, 0, 0], color: 0x10b981, defaultOn: false },
+          { id: 's4_y', type: 'improper', order: 4, label: 'S₄(y) (Collinear with C₄)', dir: [0, 1, 0], color: 0x10b981, defaultOn: false },
+          { id: 's4_z', type: 'improper', order: 4, label: 'S₄(z) (Collinear with C₄)', dir: [0, 0, 1], color: 0x10b981, defaultOn: false },
+          { id: 's6_1', type: 'improper', order: 6, label: 'S₆(1) (Collinear with C₃)', dir: [1, 1, 1], color: 0x10b981, defaultOn: false },
+          { id: 's6_2', type: 'improper', order: 6, label: 'S₆(2) (Collinear with C₃)', dir: [-1, 1, 1], color: 0x10b981, defaultOn: false },
+          { id: 's6_3', type: 'improper', order: 6, label: 'S₆(3) (Collinear with C₃)', dir: [1, -1, 1], color: 0x10b981, defaultOn: false },
+          { id: 's6_4', type: 'improper', order: 6, label: 'S₆(4) (Collinear with C₃)', dir: [1, 1, -1], color: 0x10b981, defaultOn: false }
         ]
       },
       buildPlatonicPolyhedron('Th'),
@@ -3181,6 +3477,35 @@
       const mol = state.currentMolecule;
       elementsListEl.innerHTML = '';
 
+      // Update type-toggle button counts and active states
+      const typeNames = {
+        axis: 'Proper Axes (Cₙ)',
+        plane: 'Mirror Planes (σ)',
+        inversion: 'Inversion Center (i)',
+        improper: 'Improper Axes (Sₙ)'
+      };
+
+      document.querySelectorAll('.type-toggle-btn').forEach((btn) => {
+        const typeKey = btn.getAttribute('data-toggle-type');
+        const matching = (mol.elements || []).filter((e) => e.type === typeKey);
+        const countSpan = btn.querySelector(`[data-type-count="${typeKey}"]`);
+        if (countSpan) countSpan.textContent = matching.length;
+
+        const allShown = matching.length > 0 && matching.every((e) => Boolean(state.visibleElements[e.id]));
+        const someShown = matching.some((e) => Boolean(state.visibleElements[e.id]));
+
+        btn.disabled = matching.length === 0;
+        if (matching.length === 0) {
+          btn.className = 'type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-800';
+        } else if (allShown) {
+          btn.className = 'type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-indigo-600/15 dark:bg-indigo-500/20 border-indigo-500/60 shadow-sm';
+        } else if (someShown) {
+          btn.className = 'type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-indigo-400/40';
+        } else {
+          btn.className = 'type-toggle-btn flex items-center justify-between gap-1 px-2 py-1 rounded-lg border transition active:scale-95 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+        }
+      });
+
       if (!mol.elements || mol.elements.length === 0) {
         const emptyNote = document.createElement('div');
         emptyNote.className = 'p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed';
@@ -3192,6 +3517,7 @@
       mol.elements.forEach((el) => {
         const isChecked = Boolean(state.visibleElements[el.id]);
         const hexStr = '#' + el.color.toString(16).padStart(6, '0');
+        const sameTypeElements = mol.elements.filter((item) => item.type === el.type);
 
         const row = document.createElement('div');
         row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
@@ -3226,10 +3552,26 @@
 
         label.append(checkbox, swatch, textSpan);
 
-        // Right 'Animate' button
+        // Right action buttons ('Show All of Type' + 'Animate')
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'flex items-center gap-1 shrink-0';
+
+        if (sameTypeElements.length > 1) {
+          const showTypeBtn = document.createElement('button');
+          showTypeBtn.type = 'button';
+          showTypeBtn.title = `Show all ${sameTypeElements.length} ${typeNames[el.type] || el.type}`;
+          showTypeBtn.className = 'px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-700/80 hover:bg-sky-500/20 text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-300 border border-slate-300/60 dark:border-slate-600/60 transition active:scale-95';
+          showTypeBtn.textContent = `All (${sameTypeElements.length})`;
+          showTypeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showAllElementsOfType(el.type, true);
+          });
+          actionsWrap.appendChild(showTypeBtn);
+        }
+
         const animBtn = document.createElement('button');
         animBtn.title = `Animate ${el.label}`;
-        animBtn.className = 'shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 flex items-center gap-1 transition active:scale-95';
+        animBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 flex items-center gap-1 transition active:scale-95';
         animBtn.innerHTML = `
           <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span>Play</span>
@@ -3239,9 +3581,26 @@
           triggerSymmetryAnimation(el);
         });
 
-        row.append(label, animBtn);
+        actionsWrap.appendChild(animBtn);
+        row.append(label, actionsWrap);
         elementsListEl.appendChild(row);
       });
+    }
+
+    function showAllElementsOfType(typeKey, forceShow = null) {
+      const matching = (state.currentMolecule.elements || []).filter((el) => el.type === typeKey);
+      if (matching.length === 0) return;
+
+      const allCurrentlyOn = matching.every((el) => Boolean(state.visibleElements[el.id]));
+      const targetVisible = forceShow !== null ? forceShow : !allCurrentlyOn;
+
+      matching.forEach((el) => {
+        state.visibleElements[el.id] = targetVisible;
+        if (symmetryMeshes[el.id]) {
+          symmetryMeshes[el.id].visible = targetVisible;
+        }
+      });
+      renderElementsChecklist();
     }
 
     function renderAtomLegend(mol) {
@@ -3419,6 +3778,13 @@
         if (symmetryMeshes[el.id]) symmetryMeshes[el.id].visible = false;
       });
       renderElementsChecklist();
+    });
+
+    document.querySelectorAll('.type-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const typeKey = btn.getAttribute('data-toggle-type');
+        showAllElementsOfType(typeKey, null);
+      });
     });
 
     // Mobile Bottom Drawer Collapse / Expand
