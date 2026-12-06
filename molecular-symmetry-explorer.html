@@ -3008,32 +3008,39 @@
     // Helper: Create a crisp sprite badge for axis labels (e.g., C3, S4, C∞)
     function createLabelSprite(text, bgColorHex) {
       const canvas = document.createElement('canvas');
-      canvas.width = 128;
-      canvas.height = 64;
+      canvas.width = 144;
+      canvas.height = 68;
       const ctx = canvas.getContext('2d');
+
+      // Extract RGB channels and compute relative luminance for high-contrast text
+      const r = (bgColorHex >> 16) & 0xff;
+      const g = (bgColorHex >> 8) & 0xff;
+      const b = bgColorHex & 0xff;
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const isLightBg = luminance > 0.52;
 
       // Rounded pill background
       ctx.fillStyle = '#' + bgColorHex.toString(16).padStart(6, '0');
       ctx.beginPath();
-      ctx.roundRect(14, 10, 100, 44, 22);
+      ctx.roundRect(12, 10, 120, 48, 24);
       ctx.fill();
 
-      // White border
+      // High-contrast border
       ctx.lineWidth = 4;
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = isLightBg ? '#0f172a' : '#ffffff';
       ctx.stroke();
 
-      // Text
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Inter, sans-serif';
+      // High-contrast text (dark slate on bright yellow/amber, crisp white on dark hues)
+      ctx.fillStyle = isLightBg ? '#0f172a' : '#ffffff';
+      ctx.font = '800 28px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 64, 33);
+      ctx.fillText(text, 72, 35);
 
       const texture = new THREE.CanvasTexture(canvas);
       const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
       const sprite = new THREE.Sprite(material);
-      sprite.scale.set(0.75, 0.375, 1);
+      sprite.scale.set(0.82, 0.39, 1);
       return sprite;
     }
 
